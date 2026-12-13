@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Compass AI — AI Education & Career Intelligence Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --bg:#0a0e1a; --bg2:#0f1424; --card:rgba(255,255,255,0.05); --card-border:rgba(255,255,255,0.1);
+  --text:#e9ecf5; --text-dim:#9aa3bf; --accent:#22d3ee; --accent2:#818cf8; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad: linear-gradient(135deg,#22d3ee 0%, #818cf8 100%);
+}
+[data-theme="light"]{
+  --bg:#f3f4fb; --bg2:#ffffff; --card:rgba(255,255,255,0.7); --card-border:rgba(20,20,40,0.08);
+  --text:#161726; --text-dim:#5c6079;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;}
+a{color:inherit;}
+.bg-orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;}
+.orb1{width:420px;height:420px;background:#22d3ee;top:-120px;left:-100px;}
+.orb2{width:480px;height:480px;background:#818cf8;bottom:-150px;right:-120px;}
+[data-theme="light"] .orb{opacity:.18;}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;backdrop-filter:blur(14px);background:rgba(10,14,26,.55);border-bottom:1px solid var(--card-border);}
+[data-theme="light"] .topbar{background:rgba(255,255,255,.65);}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.2px;}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);font-size:16px;}
+.icon-btn:hover{border-color:var(--accent);}
+.pill-btn{padding:9px 18px;border-radius:999px;border:none;background:var(--grad);color:#04111a;font-weight:600;
+  cursor:pointer;font-size:14px;}
+.ghost-btn{padding:9px 16px;border-radius:999px;border:1px solid var(--card-border);background:transparent;color:var(--text);cursor:pointer;font-size:14px;}
+.ghost-btn:hover{border-color:var(--accent);}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+.view{display:none;}
+.view.active{display:block;}
+
+.hero{padding:64px 0 36px;text-align:center;}
+.hero .eyebrow{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.hero h1{font-size:44px;margin:14px 0 10px;font-weight:800;line-height:1.15;}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{color:var(--text-dim);font-size:17px;max-width:560px;margin:0 auto 8px;}
+
+.section-title{display:flex;align-items:baseline;gap:10px;margin:38px 0 16px;}
+.section-title h2{font-size:20px;margin:0;font-weight:700;}
+.section-title span{color:var(--text-dim);font-size:13px;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+.bcard{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:20px;cursor:pointer;
+  transition:.2s;position:relative;overflow:hidden;}
+.bcard:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 28px rgba(34,211,238,.12);}
+.bcard .ico{width:42px;height:42px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;
+  font-size:19px;margin-bottom:14px;color:#04111a;}
+.bcard h3{margin:0 0 6px;font-size:16px;font-weight:700;}
+.bcard p{margin:0;color:var(--text-dim);font-size:13px;line-height:1.5;}
+.bcard .tag{display:inline-block;margin-top:10px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.12);color:var(--accent);font-weight:600;}
+
+.loader-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 0;text-align:center;}
+.spinner{width:54px;height:54px;border-radius:50%;border:3px solid var(--card-border);border-top-color:var(--accent);animation:spin 0.9s linear infinite;margin-bottom:22px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loader-screen h3{margin:0 0 6px;font-size:18px;}
+.loader-screen p{color:var(--text-dim);font-size:14px;}
+
+.roadmap-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:28px 0 18px;}
+.roadmap-head h1{margin:0;font-size:26px;font-weight:800;}
+.roadmap-head .sub{color:var(--text-dim);font-size:14px;margin-top:4px;}
+.head-actions{display:flex;gap:10px;}
+
+.tabbar{display:flex;gap:6px;overflow-x:auto;padding:6px 0 18px;border-bottom:1px solid var(--card-border);margin-bottom:24px;scrollbar-width:thin;}
+.tab{flex:none;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-dim);white-space:nowrap;border:1px solid transparent;}
+.tab.active{background:var(--card);color:var(--accent);border-color:var(--card-border);}
+.tab:hover{color:var(--text);}
+
+.panel{display:none;}
+.panel.active{display:block;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:22px;}
+.card h3{margin:0 0 14px;font-size:16px;font-weight:700;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px;}
+.stat{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px;}
+.stat .label{font-size:12px;color:var(--text-dim);margin-bottom:6px;}
+.stat .val{font-size:21px;font-weight:800;}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;}
+.badge.high{background:rgba(52,211,153,.15);color:var(--good);}
+.badge.med{background:rgba(251,191,36,.15);color:var(--warn);}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--card-border);font-size:12px;margin:3px;}
+[data-theme="light"] .chip{background:rgba(0,0,0,.04);}
+
+.skill-grid{display:grid;gap:14px;}
+.skill-item{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px 18px;}
+.skill-item .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.skill-item h4{margin:0;font-size:15px;}
+.bar-track{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px;}
+[data-theme="light"] .bar-track{background:rgba(0,0,0,.07);}
+.bar-fill{height:100%;background:var(--grad);}
+.meta-row{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-dim);margin-top:8px;}
+
+.tool-grid{display:flex;flex-wrap:wrap;gap:10px;}
+.tool-chip{padding:9px 16px;border-radius:12px;background:var(--card);border:1px solid var(--card-border);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.tool-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+
+.res-table{display:grid;gap:10px;}
+.res-row{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:12px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;align-items:start;font-size:13px;}
+.res-row strong{font-size:13px;}
+.res-row a{color:var(--accent);text-decoration:none;margin-right:10px;display:inline-block;margin-bottom:4px;}
+.res-row a:hover{text-decoration:underline;}
+
+.cert-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.cert-cols .col h4{font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+.cert-cols ul{margin:0;padding:0;list-style:none;}
+.cert-cols li{font-size:13px;padding:8px 0;border-bottom:1px solid var(--card-border);}
+
+.proj-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+.proj-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px;}
+.proj-card h4{margin:0 0 8px;font-size:14px;}
+.proj-card p{margin:0 0 10px;font-size:12.5px;color:var(--text-dim);line-height:1.5;}
+
+.flow{display:flex;flex-direction:column;align-items:center;gap:0;margin:10px 0 26px;}
+.flow .node{padding:11px 22px;border-radius:12px;background:var(--card);border:1px solid var(--card-border);font-size:13px;font-weight:700;margin:3px 0;}
+.flow .arrow{color:var(--text-dim);font-size:13px;}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+
+.chart-box{position:relative;height:280px;margin-top:10px;}
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;color:var(--text-dim);}
+.legend-row span{display:flex;align-items:center;gap:6px;}
+.legend-row .sw{width:10px;height:10px;border-radius:3px;}
+
+.company-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.company-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:16px;text-align:center;font-weight:700;font-size:14px;}
+
+.plan-phase{margin-bottom:18px;}
+.plan-phase h4{margin:0 0 10px;font-size:14px;color:var(--accent);}
+.plan-list{display:grid;gap:8px;}
+.plan-list label{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer;}
+.plan-list input{margin-top:2px;accent-color:var(--accent);}
+.progress-wrap{margin:8px 0 24px;}
+.progress-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;}
+[data-theme="light"] .progress-bar{background:rgba(0,0,0,.07);}
+.progress-fill{height:100%;background:var(--grad);width:0%;transition:.4s;}
+
+.chat-wrap{display:flex;flex-direction:column;height:460px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:6px 4px;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:78%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;}
+.msg.bot{background:var(--card);border:1px solid var(--card-border);align-self:flex-start;}
+.msg.user{background:var(--grad);color:#04111a;align-self:flex-end;font-weight:600;}
+.chat-input-row{display:flex;gap:8px;margin-top:14px;}
+.chat-input-row input{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--card-border);background:var(--bg2);color:var(--text);font-size:13.5px;}
+.chat-input-row input:focus{outline:none;border-color:var(--accent);}
+.suggest-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.suggest-chip{padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--card-border);font-size:12px;cursor:pointer;}
+.suggest-chip:hover{border-color:var(--accent);color:var(--accent);}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:760px){.dash-grid{grid-template-columns:1fr;} .roadmap-head{flex-direction:column;align-items:flex-start;} .res-row{grid-template-columns:1fr;}}
+footer{text-align:center;padding:40px 0;color:var(--text-dim);font-size:12.5px;}
+</style>
+</head>
+<body data-theme="dark">
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+
+<div class="topbar">
+  <div class="logo"><div class="mark">🧭</div>Career Compass AI</div>
+  <div class="nav-right">
+    <span class="ghost-btn" onclick="goHome()">Branches</span>
+    <span class="ghost-btn" onclick="showView('dashboard')">Dashboard</span>
+    <div class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀</div>
+    <div class="pill-btn" id="authBtn" onclick="openAuthModal()">Sign in</div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--bg2);border:1px solid var(--card-border);border-radius:18px;padding:28px;width:340px;max-width:90vw;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <h3 style="margin:0;" id="authTitle">Sign in</h3>
+      <span style="cursor:pointer;color:var(--text-dim);" onclick="closeAuthModal()">✕</span>
+    </div>
+    <div id="authNameRow" style="display:none;margin-bottom:10px;">
+      <input id="authName" placeholder="Full name" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg);color:var(--text);font-size:14px;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg);color:var(--text);font-size:14px;">
+    </div>
+    <div style="margin-bottom:14px;">
+      <input id="authPassword" type="password" placeholder="Password" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg);color:var(--text);font-size:14px;">
+    </div>
+    <div id="authError" style="color:var(--bad);font-size:12.5px;margin-bottom:10px;display:none;"></div>
+    <div class="pill-btn" style="width:100%;text-align:center;display:block;" onclick="submitAuth()" id="authSubmitBtn">Sign in</div>
+    <div style="text-align:center;margin:14px 0;font-size:12px;color:var(--text-dim);">— or —</div>
+    <div id="googleSignInBtn" style="display:flex;justify-content:center;"></div>
+    <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text-dim);">
+      <span id="authSwitchText">Don't have an account?</span> <span style="color:var(--accent);cursor:pointer;" onclick="toggleAuthMode()" id="authSwitchLink">Sign up</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME / BRANCH SELECT -->
+  <div class="view active" id="view-home">
+    <div class="hero">
+      <div class="eyebrow">AI career roadmaps for engineers</div>
+      <h1>Pick your branch.<br>Get a <span>complete career roadmap</span>.</h1>
+      <p>Demand data, skills, free resources, certifications, projects, salaries and a 90-day plan — generated instantly for your branch.</p>
+    </div>
+
+    <div class="section-title"><h2>Computer Science & IT</h2><span>5 specializations</span></div>
+    <div class="grid" id="grid-cs"></div>
+
+    <div class="section-title"><h2>Core & Emerging Engineering</h2><span>5 branches</span></div>
+    <div class="grid" id="grid-core"></div>
+  </div>
+
+  <!-- LOADER -->
+  <div class="view" id="view-loading">
+    <div class="loader-screen">
+      <div class="spinner"></div>
+      <h3 id="loadTitle">Generating your roadmap…</h3>
+      <p id="loadSub">Analyzing market demand, skills and resources</p>
+    </div>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="view" id="view-roadmap">
+    <div class="roadmap-head">
+      <div>
+        <h1 id="rmTitle">Branch</h1>
+        <div class="sub" id="rmSub">Personalized AI-generated roadmap</div>
+      </div>
+      <div class="head-actions">
+        <span class="ghost-btn" onclick="saveProgress()">💾 Save</span>
+        <span class="pill-btn" onclick="downloadRoadmap()">⬇ Download</span>
+      </div>
+    </div>
+
+    <div class="tabbar" id="tabbar"></div>
+
+    <div id="panels"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view" id="view-dashboard">
+    <div class="section-title"><h2>Your dashboard</h2><span>Demo profile</span></div>
+    <div class="dash-grid">
+      <div class="card">
+        <h3>Profile</h3>
+        <p style="color:var(--text-dim);font-size:13px;margin:0 0 10px;">Saved branch</p>
+        <div id="dashBranch" style="font-size:18px;font-weight:800;margin-bottom:14px;">No branch saved yet</div>
+        <p style="color:var(--text-dim);font-size:13px;margin:0 0 6px;">90-day plan progress</p>
+        <div class="progress-bar"><div class="progress-fill" id="dashProgressFill"></div></div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;" id="dashProgressLabel">0% complete</div>
+      </div>
+      <div class="card">
+        <h3>AI recommendations</h3>
+        <div id="dashRecs" style="font-size:13px;color:var(--text-dim);line-height:1.7;">Select a branch to get personalized recommendations.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Career Compass AI — interactive prototype. Roadmap content is illustrative AI-style sample data.</footer>
+</div>
+
+<script>
+/* ================= REAL BACKEND INTEGRATION ================= */
+const API_BASE = "https://career-compass-backend-production-a873.up.railway.app/api";
+
+function getToken(){ return localStorage.getItem('cc_token'); }
+function getUser(){ try{ return JSON.parse(localStorage.getItem('cc_user')||'null'); }catch(e){ return null; } }
+function setSession(token,user){ localStorage.setItem('cc_token',token); localStorage.setItem('cc_user',JSON.stringify(user)); updateAuthUI(); }
+function clearSession(){ localStorage.removeItem('cc_token'); localStorage.removeItem('cc_user'); updateAuthUI(); }
+function isLoggedIn(){ return !!getToken(); }
+
+function updateAuthUI(){
+  const btn = document.getElementById('authBtn');
+  const user = getUser();
+  if(user){ btn.textContent = user.name.split(' ')[0] + ' ▾'; btn.onclick = ()=>{ if(confirm('Sign out?')) { clearSession(); } }; }
+  else { btn.textContent = 'Sign in'; btn.onclick = openAuthModal; }
+}
+
+let authMode = 'login';
+function openAuthModal(){ document.getElementById('authOverlay').style.display='flex'; initGoogleButton(); }
+const GOOGLE_CLIENT_ID = '447772625256-9ettrbo20cmp2ohs1e2jc4619e8vq1fq.apps.googleusercontent.com';
+let googleInited = false;
+function initGoogleButton(){
+  if(googleInited || !window.google) return;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential
+  });
+  google.accounts.id.renderButton(document.getElementById('googleSignInBtn'), { theme:'outline', size:'large', width:280 });
+  googleInited = true;
+}
+async function handleGoogleCredential(response){
+  try{
+    const data = await apiFetch('/auth/google', {method:'POST', body:JSON.stringify({idToken:response.credential})});
+    setSession(data.token, data.user);
+    closeAuthModal();
+    location.reload();
+  }catch(e){
+    const errEl = document.getElementById('authError');
+    errEl.textContent = 'Google sign-in failed. Please try again.';
+    errEl.style.display='block';
+  }
+}
+function closeAuthModal(){ document.getElementById('authOverlay').style.display='none'; document.getElementById('authError').style.display='none'; }
+function toggleAuthMode(){
+  authMode = authMode==='login' ? 'signup' : 'login';
+  document.getElementById('authTitle').textContent = authMode==='login' ? 'Sign in' : 'Create account';
+  document.getElementById('authNameRow').style.display = authMode==='signup' ? 'block' : 'none';
+  document.getElementById('authSubmitBtn').textContent = authMode==='login' ? 'Sign in' : 'Sign up';
+  document.getElementById('authSwitchText').textContent = authMode==='login' ? "Don't have an account?" : "Already have an account?";
+  document.getElementById('authSwitchLink').textContent = authMode==='login' ? 'Sign up' : 'Sign in';
+}
+async function submitAuth(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const name = document.getElementById('authName').value.trim();
+  const errEl = document.getElementById('authError');
+  errEl.style.display='none';
+  if(!email || !password){ errEl.textContent='Please fill in email and password.'; errEl.style.display='block'; return; }
+  try{
+    const path = authMode==='login' ? '/auth/login' : '/auth/signup';
+    const body = authMode==='login' ? {email,password} : {name,email,password};
+    const res = await fetch(API_BASE+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if(!res.ok){ errEl.textContent = data.error || 'Something went wrong.'; errEl.style.display='block'; return; }
+    setSession(data.token, data.user);
+    closeAuthModal();
+    if(document.getElementById('view-dashboard').classList.contains('active')) renderDashboard();
+  }catch(e){
+    errEl.textContent = 'Could not reach the server. Try again in a moment.';
+    errEl.style.display='block';
+  }
+}
+async function apiFetch(path, options={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, options.headers||{});
+  if(isLoggedIn()) headers['Authorization'] = 'Bearer '+getToken();
+  const res = await fetch(API_BASE+path, Object.assign({}, options, {headers}));
+  if(!res.ok) throw new Error('API error '+res.status);
+  return res.json();
+}
+updateAuthUI();
+/* ================================================================ */
+
+/* ---------------- BRANCH DEFINITIONS ---------------- */
+let activeTab = 'demand';
+const BRANCHES = [
+  {id:'cse', group:'cs', icon:'💻', name:'Computer Science & Engineering', short:'CSE', desc:'Core software, algorithms & systems engineering.'},
+  {id:'aiml', group:'cs', icon:'🤖', name:'CSE — AI & Machine Learning', short:'AIML', desc:'Build intelligent systems with ML & deep learning.'},
+  {id:'ds', group:'cs', icon:'📊', name:'CSE — Data Science', short:'Data Science', desc:'Turn data into insight, models & decisions.'},
+  {id:'net', group:'cs', icon:'🌐', name:'CSE — Networks', short:'Networks', desc:'Design, secure & manage networked infrastructure.'},
+  {id:'it', group:'cs', icon:'🖥️', name:'Information Technology', short:'IT', desc:'Enterprise systems, cloud & IT operations.'},
+  {id:'ece', group:'core', icon:'📡', name:'Electronics & Communication', short:'ECE', desc:'Embedded systems, IoT, VLSI & communication tech.'},
+  {id:'eee', group:'core', icon:'⚡', name:'Electrical & Electronics', short:'EEE', desc:'Power systems, automation & electrical design.'},
+  {id:'me', group:'core', icon:'⚙️', name:'Mechanical Engineering', short:'ME', desc:'Design, manufacturing & mechanical systems.'},
+  {id:'ce', group:'core', icon:'🏗️', name:'Civil Engineering', short:'CE', desc:'Infrastructure, construction & structural design.'}
+];
+
+const DATA = {
+cse:{tools:['C++','Java','Python','Git','DBMS','OS & Linux'], skills:[
+  {n:'Data Structures & Algorithms',sal:'₹8–25 LPA',d:92,diff:'Hard',dur:'4–6 months'},
+  {n:'Full-Stack Development',sal:'₹6–20 LPA',d:88,diff:'Medium',dur:'5–7 months'},
+  {n:'System Design',sal:'₹15–40 LPA',d:80,diff:'Hard',dur:'6 months'},
+  {n:'Cloud (AWS/Azure)',sal:'₹8–22 LPA',d:85,diff:'Medium',dur:'3–4 months'},
+  {n:'DevOps & CI/CD',sal:'₹7–20 LPA',d:75,diff:'Medium',dur:'3–5 months'}],
+  companies:['Google','Microsoft','Amazon','Infosys','TCS','Accenture'],
+  growth:'14% YoY', demand:'High', salaryBands:{fresher:'₹4–10 LPA', mid:'₹10–20 LPA', senior:'₹20–40 LPA', lead:'40 LPA+'}},
+aiml:{tools:['Python','TensorFlow','PyTorch','LangChain','OpenAI API','Gemini API'], skills:[
+  {n:'Machine Learning',sal:'₹10–30 LPA',d:94,diff:'Hard',dur:'5–7 months'},
+  {n:'Deep Learning',sal:'₹12–35 LPA',d:90,diff:'Hard',dur:'5–8 months'},
+  {n:'Generative AI / LLMs',sal:'₹15–45 LPA',d:96,diff:'Hard',dur:'4–6 months'},
+  {n:'MLOps',sal:'₹10–28 LPA',d:78,diff:'Medium',dur:'3–4 months'},
+  {n:'Computer Vision / NLP',sal:'₹10–30 LPA',d:84,diff:'Hard',dur:'5–6 months'}],
+  companies:['Google','NVIDIA','Microsoft','OpenAI','Amazon','TCS'],
+  growth:'26% YoY', demand:'High', salaryBands:{fresher:'₹6–14 LPA', mid:'₹14–28 LPA', senior:'₹28–45 LPA', lead:'45 LPA+'}},
+ds:{tools:['Python','SQL','Power BI','Tableau','Pandas','NumPy'], skills:[
+  {n:'Statistics & Probability',sal:'₹7–20 LPA',d:82,diff:'Medium',dur:'3–4 months'},
+  {n:'Data Visualization',sal:'₹6–16 LPA',d:80,diff:'Easy',dur:'2–3 months'},
+  {n:'Machine Learning for DS',sal:'₹10–28 LPA',d:88,diff:'Hard',dur:'5–6 months'},
+  {n:'SQL & Data Engineering',sal:'₹8–20 LPA',d:86,diff:'Medium',dur:'3–4 months'},
+  {n:'Business Intelligence',sal:'₹6–18 LPA',d:75,diff:'Easy',dur:'2 months'}],
+  companies:['Amazon','Microsoft','Flipkart','Deloitte','Accenture','Swiggy'],
+  growth:'20% YoY', demand:'High', salaryBands:{fresher:'₹5–12 LPA', mid:'₹12–24 LPA', senior:'₹24–38 LPA', lead:'38 LPA+'}},
+net:{tools:['CCNA','Cisco Packet Tracer','Wireshark','Linux','Network Security'], skills:[
+  {n:'Networking Fundamentals',sal:'₹4–12 LPA',d:70,diff:'Medium',dur:'3 months'},
+  {n:'Network Security',sal:'₹7–20 LPA',d:84,diff:'Hard',dur:'4–5 months'},
+  {n:'Cloud Networking',sal:'₹8–22 LPA',d:78,diff:'Medium',dur:'3–4 months'},
+  {n:'Linux Administration',sal:'₹6–16 LPA',d:74,diff:'Medium',dur:'2–3 months'},
+  {n:'SDN & Automation',sal:'₹9–24 LPA',d:68,diff:'Hard',dur:'4 months'}],
+  companies:['Cisco','Juniper','IBM','Wipro','HCL','Airtel'],
+  growth:'11% YoY', demand:'Medium', salaryBands:{fresher:'₹3–7 LPA', mid:'₹7–15 LPA', senior:'₹15–25 LPA', lead:'25 LPA+'}},
+it:{tools:['Java','SQL','Cloud Platforms','ServiceNow','Linux','ITIL'], skills:[
+  {n:'Cloud Computing',sal:'₹8–22 LPA',d:86,diff:'Medium',dur:'3–4 months'},
+  {n:'Database Management',sal:'₹6–16 LPA',d:78,diff:'Medium',dur:'3 months'},
+  {n:'IT Service Management',sal:'₹5–14 LPA',d:65,diff:'Easy',dur:'2 months'},
+  {n:'Cybersecurity Basics',sal:'₹7–20 LPA',d:82,diff:'Medium',dur:'3–4 months'},
+  {n:'Software Testing/QA',sal:'₹5–15 LPA',d:72,diff:'Easy',dur:'2–3 months'}],
+  companies:['TCS','Infosys','Wipro','Cognizant','IBM','Capgemini'],
+  growth:'12% YoY', demand:'Medium', salaryBands:{fresher:'₹3–7 LPA', mid:'₹7–14 LPA', senior:'₹14–24 LPA', lead:'24 LPA+'}},
+ece:{tools:['Embedded Systems','Arduino','Raspberry Pi','IoT','VLSI'], skills:[
+  {n:'Embedded Systems',sal:'₹5–16 LPA',d:80,diff:'Hard',dur:'4–5 months'},
+  {n:'VLSI Design',sal:'₹8–22 LPA',d:76,diff:'Hard',dur:'6 months'},
+  {n:'IoT Development',sal:'₹6–18 LPA',d:78,diff:'Medium',dur:'3–4 months'},
+  {n:'PCB Design',sal:'₹5–14 LPA',d:62,diff:'Medium',dur:'2–3 months'},
+  {n:'Signal Processing',sal:'₹6–17 LPA',d:65,diff:'Hard',dur:'4 months'}],
+  companies:['Qualcomm','Intel','Bosch','Texas Instruments','Samsung','Nvidia'],
+  growth:'13% YoY', demand:'High', salaryBands:{fresher:'₹4–9 LPA', mid:'₹9–18 LPA', senior:'₹18–30 LPA', lead:'30 LPA+'}},
+eee:{tools:['PLC','SCADA','MATLAB','Power Systems'], skills:[
+  {n:'Power Systems Design',sal:'₹5–15 LPA',d:74,diff:'Hard',dur:'4–5 months'},
+  {n:'PLC & SCADA',sal:'₹6–16 LPA',d:78,diff:'Medium',dur:'3–4 months'},
+  {n:'Renewable Energy Systems',sal:'₹6–18 LPA',d:82,diff:'Medium',dur:'3–4 months'},
+  {n:'MATLAB/Simulink',sal:'₹5–14 LPA',d:68,diff:'Medium',dur:'2–3 months'},
+  {n:'Electric Vehicle Tech',sal:'₹7–20 LPA',d:85,diff:'Hard',dur:'4–6 months'}],
+  companies:['Siemens','ABB','Schneider Electric','Bosch','L&T','Tata Power'],
+  growth:'15% YoY', demand:'High', salaryBands:{fresher:'₹4–8 LPA', mid:'₹8–16 LPA', senior:'₹16–28 LPA', lead:'28 LPA+'}},
+me:{tools:['AutoCAD','SolidWorks','CATIA','ANSYS'], skills:[
+  {n:'CAD Design',sal:'₹4–12 LPA',d:72,diff:'Medium',dur:'2–3 months'},
+  {n:'FEA / ANSYS',sal:'₹6–16 LPA',d:74,diff:'Hard',dur:'3–4 months'},
+  {n:'Robotics & Automation',sal:'₹6–18 LPA',d:78,diff:'Hard',dur:'4–5 months'},
+  {n:'Manufacturing & Lean Six Sigma',sal:'₹5–14 LPA',d:65,diff:'Medium',dur:'2–3 months'},
+  {n:'3D Printing & Additive Mfg',sal:'₹5–13 LPA',d:60,diff:'Medium',dur:'2 months'}],
+  companies:['Tata Motors','Bosch','L&T','Mahindra','Caterpillar','Siemens'],
+  growth:'9% YoY', demand:'Medium', salaryBands:{fresher:'₹3–6 LPA', mid:'₹6–13 LPA', senior:'₹13–22 LPA', lead:'22 LPA+'}},
+ce:{tools:['AutoCAD','Revit','STAAD Pro','Primavera'], skills:[
+  {n:'Structural Design',sal:'₹4–13 LPA',d:72,diff:'Hard',dur:'4 months'},
+  {n:'BIM (Revit)',sal:'₹5–15 LPA',d:78,diff:'Medium',dur:'3 months'},
+  {n:'Project Management (Primavera)',sal:'₹6–18 LPA',d:75,diff:'Medium',dur:'3–4 months'},
+  {n:'Geotechnical Engineering',sal:'₹4–12 LPA',d:60,diff:'Hard',dur:'4 months'},
+  {n:'Construction Estimation',sal:'₹4–11 LPA',d:62,diff:'Easy',dur:'2 months'}],
+  companies:['L&T Construction','Shapoorji Pallonji','DLF','Tata Projects','Afcons','NHAI'],
+growth:'8% YoY', demand:'Medium', salaryBands:{fresher:'₹3–6 LPA', mid:'₹6–12 LPA', senior:'₹12–20 LPA', lead:'20 LPA+'}}
+};
+
+const EXTRA = {
+cse:{
+  industries:['IT services & consulting','Product / SaaS companies','E-commerce','Fintech & banking'],
+  hiringDesc:'Hiring is steady through campus drives and lateral hiring; product companies hire year-round for backend/full-stack roles, while service firms hire in large batches twice a year.',
+  futureFive:'Demand shifts from pure coding toward system design, cloud-native architecture and AI-assisted development. Generalist full-stack roles remain abundant but increasingly expect cloud + DevOps fluency.',
+  futureTen:'Core CS fundamentals (DS&A, OS, networks, databases) stay permanently relevant since they underpin every new technology wave; the tooling on top will keep changing every 2-3 years.',
+  aiImpact:'AI coding assistants automate boilerplate and routine CRUD work, raising the bar for what counts as "junior" — engineers are expected to ship faster but with stronger system-design and debugging skills.',
+  emergingTech:['Generative AI tooling','Edge computing','WebAssembly','Serverless architectures'],
+  predictions:['Cloud-native + AI-assisted development becomes the default skill combo for new hires.','Pure manual testing and basic CRUD roles shrink as AI tools absorb routine work.'],
+  toolsMeta:[{c:'Language',d:'High-performance language used in systems, competitive programming and game engines.'},{c:'Language',d:'Enterprise backend and Android development workhorse.'},{c:'Language',d:'General-purpose scripting, automation and backend language.'},{c:'Version control',d:'Track changes and collaborate on code with branching workflows.'},{c:'Data',d:'Design schemas and write SQL queries against relational databases.'},{c:'Systems',d:'Command line, processes and server administration fundamentals.'}],
+  certsB:['AWS Cloud Practitioner','Git & GitHub Basics (free)'], certsI:['AWS Certified Developer – Associate','Oracle Certified Java Programmer'], certsA:['AWS Certified Solutions Architect – Professional','Certified Kubernetes Administrator (CKA)'], certsFree:['freeCodeCamp Full-Stack Certification','Google IT Automation with Python']
+},
+aiml:{
+  industries:['AI/ML product companies','Healthcare AI & diagnostics','Autonomous vehicles & robotics','Research labs & R&D centers'],
+  hiringDesc:'Hiring is concentrated in product and research teams; GenAI/LLM roles are the fastest-growing sub-segment, often paying a premium over classical ML roles.',
+  futureFive:'Expect rapid growth in applied GenAI roles (RAG systems, agents, fine-tuning) alongside classical ML in recommendation, fraud and forecasting systems.',
+  futureTen:'ML will be embedded into nearly every software product; the differentiator shifts from "knows ML" to "can responsibly deploy, monitor and govern ML/AI systems at scale."',
+  aiImpact:'This branch IS the AI wave — practitioners who deeply understand model behavior, evaluation and deployment will be more valuable than ever, even as AI tools write more of the boilerplate code.',
+  emergingTech:['Agentic AI systems','Multimodal models','On-device / edge AI','AI governance & safety tooling'],
+  predictions:['GenAI application engineering (RAG, agents, fine-tuning) becomes its own specialized career track.','Responsible AI / model evaluation skills become a hiring differentiator, not a nice-to-have.'],
+  toolsMeta:[{c:'Language',d:'The dominant language across the entire ML/AI ecosystem.'},{c:'Framework',d:"Google's production-grade deep learning framework."},{c:'Framework',d:"Meta's research-friendly deep learning framework, popular for experimentation."},{c:'Framework',d:'Build pipelines and agents on top of large language models.'},{c:'Platform / API',d:'Access GPT-family models for generation, reasoning and agent tasks.'},{c:'Platform / API',d:"Access Google's Gemini models for multimodal AI applications."}],
+  certsB:['DeepLearning.AI – AI for Everyone (free)','Kaggle Micro-courses (free)'], certsI:['TensorFlow Developer Certificate','DeepLearning.AI TensorFlow/NLP Specialization'], certsA:['AWS Certified Machine Learning – Specialty','Microsoft Azure AI Engineer Associate'], certsFree:['Google Machine Learning Crash Course','fast.ai Practical Deep Learning']
+},
+ds:{
+  industries:['E-commerce & retail analytics','BFSI (banking, financial services, insurance)','Healthcare analytics','Management & data consulting'],
+  hiringDesc:'Hiring spans pure "data scientist" titles and the more common "data analyst / BI analyst" roles; companies increasingly want SQL + storytelling over heavy ML theory for most openings.',
+  futureFive:'Growth concentrates in analytics engineering and BI roles that turn raw data into decisions; pure research-style data science roles are fewer but better paid.',
+  futureTen:'Data literacy becomes a baseline expectation across most business roles, so dedicated data scientists shift toward more advanced causal inference, experimentation and ML system work.',
+  aiImpact:'AI tools can now write SQL and basic visualizations from plain English, pushing demand toward people who can frame the right business question and validate model/AI outputs critically.',
+  emergingTech:['AI-assisted analytics (text-to-SQL)','Real-time/streaming analytics','Causal inference & experimentation','Data mesh / modern data stack'],
+  predictions:['"Analytics engineer" (SQL + dbt + pipelines) becomes one of the fastest-growing data titles.','Business storytelling and experimentation design become bigger differentiators than raw modeling skill.'],
+  toolsMeta:[{c:'Language',d:'Core language for data wrangling, automation and modeling.'},{c:'Query language',d:'Extract, join and transform data directly from databases.'},{c:'BI tool',d:"Microsoft's dashboarding and business-reporting tool."},{c:'BI tool',d:'Drag-and-drop visualization platform widely used in enterprises.'},{c:'Library',d:'Dataframe manipulation — the workhorse of Python data analysis.'},{c:'Library',d:'Fast numerical computing underneath most Python data tools.'}],
+  certsB:['Google Data Analytics Certificate','Kaggle "Intro to SQL" (free)'], certsI:['IBM Data Science Professional Certificate','Microsoft Power BI Data Analyst Associate'], certsA:['Tableau Desktop Specialist → Certified Data Analyst','Cloud data platform cert (AWS/Azure Data Analytics)'], certsFree:['Google Data Analytics (Coursera, financial aid available)','Kaggle Learn modules']
+},
+net:{
+  industries:['Telecom operators','Cloud & data center providers','Cybersecurity firms','Enterprise IT infrastructure teams'],
+  hiringDesc:'Hiring is steadier than flashy than software roles but very stable; security-adjacent networking roles (firewalls, VPNs, zero-trust) are growing fastest within this branch.',
+  futureFive:'Traditional on-prem networking shrinks while cloud networking, SD-WAN and zero-trust security architectures grow; CCNA-level skills remain the standard entry bar.',
+  futureTen:'Networking increasingly merges with security and automation — manual configuration work is automated away, while design, security and incident-response skills stay valuable.',
+  aiImpact:'AI-driven network monitoring and anomaly detection tools reduce manual troubleshooting time, shifting the role toward designing resilient, secure architectures and responding to AI-flagged incidents.',
+  emergingTech:['SD-WAN','Zero-trust network architecture','Network automation (Python/Ansible)','5G infrastructure'],
+  predictions:['Security-skilled network engineers (zero-trust, SDN) out-earn pure routing/switching specialists.','Manual config tasks shift to automation scripts, raising demand for "NetDevOps" skills.'],
+  toolsMeta:[{c:'Certification path',d:'Industry-standard entry credential covering routing, switching and basic security.'},{c:'Simulator',d:'Practice building and troubleshooting network topologies risk-free.'},{c:'Tool',d:'Capture and analyze live network traffic to debug issues.'},{c:'Operating system',d:'Administer servers and network appliances from the command line.'},{c:'Domain',d:'Firewalls, VPNs, intrusion detection and access control design.'}],
+  certsB:['CompTIA Network+','Cisco Networking Basics (free, Cisco NetAcad)'], certsI:['CCNA (Cisco Certified Network Associate)','CompTIA Security+'], certsA:['CCNP Enterprise / Security','Certified Information Systems Security Professional (CISSP)'], certsFree:['Cisco Networking Academy free courses','Wireshark University training videos']
+},
+it:{
+  industries:['IT services & consulting','BFSI back-office IT','Government & public-sector IT','Enterprise cloud operations'],
+  hiringDesc:'Mass hiring happens through large service companies (TCS, Infosys, Wipro-style); cloud and cybersecurity skills move candidates into better-paying niches faster than generic "IT support" tracks.',
+  futureFive:'Routine helpdesk/support roles shrink due to automation; cloud administration, IT security and ITSM-with-automation roles grow in their place.',
+  futureTen:'IT becomes inseparable from cloud and security — "pure" on-prem IT admin roles mostly disappear, replaced by hybrid cloud operations and governance roles.',
+  aiImpact:'AI-powered ticketing and self-service tools absorb level-1 support work, pushing IT professionals toward higher-value cloud configuration, automation and security tasks.',
+  emergingTech:['Hybrid & multi-cloud operations','IT automation (scripting/RPA)','Zero-trust security','AIOps (AI for IT operations)'],
+  predictions:['Cloud-certified IT professionals command a clear salary premium over generic support roles.','AIOps tools reduce demand for manual monitoring, increasing demand for automation skills.'],
+  toolsMeta:[{c:'Language',d:'Backend and enterprise application development staple.'},{c:'Query language',d:'Core skill for working with enterprise databases.'},{c:'Platform',d:'AWS/Azure/GCP fundamentals for hosting and managing systems.'},{c:'Platform',d:'Enterprise IT service management and ticketing platform.'},{c:'Operating system',d:'Server administration fundamentals.'},{c:'Framework',d:'IT service management best-practice framework used across enterprises.'}],
+  certsB:['CompTIA A+','ITIL 4 Foundation'], certsI:['AWS Certified Cloud Practitioner','Microsoft Azure Fundamentals (AZ-900)'], certsA:['AWS Certified Solutions Architect – Associate','Certified Information Security Manager (CISM)'], certsFree:['Microsoft Learn (Azure Fundamentals path)','Google IT Support Professional Certificate']
+},
+ece:{
+  industries:['Semiconductor & chip design firms','Telecom hardware manufacturers','IoT & consumer electronics','Automotive electronics'],
+  hiringDesc:'Core hardware roles concentrate in semiconductor and telecom hubs; embedded/IoT roles are growing fastest as more physical products become connected.',
+  futureFive:'IoT and embedded systems expand across consumer electronics, automotive and industrial equipment; VLSI demand stays strong as chip design is reshored in several countries.',
+  futureTen:'ECE professionals increasingly work at the hardware-software boundary — pure hardware-only roles shrink while embedded + firmware + IoT integration roles grow.',
+  aiImpact:'On-device AI (edge AI chips, AI accelerators) is a major growth area — ECE engineers who understand both hardware constraints and AI workloads are especially well positioned.',
+  emergingTech:['Edge AI hardware','5G/6G communication systems','IoT device security','Advanced VLSI nodes'],
+  predictions:['Edge-AI hardware design becomes one of the highest-paid ECE specializations.','IoT security expertise becomes mandatory as connected-device attacks rise.'],
+  toolsMeta:[{c:'Domain',d:'Designing hardware/software systems dedicated to specific control tasks.'},{c:'Hardware platform',d:'Prototype microcontroller-based projects quickly.'},{c:'Hardware platform',d:'Single-board computer used for embedded and IoT prototyping.'},{c:'Domain',d:'Designing and securing networks of connected physical devices.'},{c:'Domain',d:'Chip design and fabrication — from RTL to silicon.'}],
+  certsB:['Arduino/Raspberry Pi project certificates (free)','NPTEL Embedded Systems (free)'], certsI:['ARM Accredited Engineer','Certified Embedded Systems Professional'], certsA:['VLSI design certification (industry institute)','Cisco IoT Fundamentals'], certsFree:['NPTEL courses (IIT, free)','Texas Instruments free training modules']
+},
+eee:{
+  industries:['Power & utilities','Renewable energy','Automotive (EV) manufacturers','Industrial automation firms'],
+  hiringDesc:'Traditional power-sector hiring is stable through PSUs and utilities; the fastest growth is in renewable energy and EV powertrain/charging-infrastructure companies.',
+  futureFive:'Renewable energy integration, EV powertrains and smart-grid technology drive most new hiring; traditional thermal power roles grow slowly.',
+  futureTen:'Electrification of transport and industry keeps demand for EEE skills strong for decades — the mix shifts heavily toward renewables, storage and EV systems.',
+  aiImpact:'AI-driven grid optimization and predictive maintenance are growing fast; engineers who can pair power-systems knowledge with basic data/AI literacy stand out.',
+  emergingTech:['Smart grid & grid storage','Electric vehicle powertrains','Renewable energy systems (solar/wind)','Power electronics for EV charging'],
+  predictions:['EV and renewable-energy specializations overtake traditional thermal-power roles in hiring volume.','Smart-grid and predictive-maintenance roles increasingly require basic data analysis skills.'],
+  toolsMeta:[{c:'Hardware/software',d:'Industrial controllers used to automate machinery and processes.'},{c:'System',d:'Supervisory control & data acquisition for monitoring industrial systems.'},{c:'Software',d:'Simulation and numerical analysis for control systems and circuits.'},{c:'Domain',d:'Generation, transmission and distribution of electrical power.'}],
+  certsB:['NPTEL Power Systems (free)','MATLAB Onramp (free)'], certsI:['Certified PLC Programmer','Certified Energy Manager (CEM)'], certsA:['Professional Engineer (PE) license (region-specific)','Certified Energy Auditor'], certsFree:['NPTEL/Swayam Electrical courses','MathWorks free MATLAB Onramp']
+},
+me:{
+  industries:['Automotive manufacturing','Heavy machinery & industrial equipment','Aerospace','General manufacturing'],
+  hiringDesc:'Hiring is steady in core manufacturing and automotive; design-software skills (CAD/CAM/FEA) and automation/robotics knowledge open higher-paying roles faster than generic mechanical roles.',
+  futureFive:'Automation, robotics and electric-vehicle component design drive the most new roles; traditional manufacturing roles grow more slowly and reward simulation/automation skills.',
+  futureTen:'Mechanical engineering increasingly overlaps with mechatronics and robotics — engineers comfortable with both physical design and basic automation/coding will have the widest options.',
+  aiImpact:'AI-assisted generative design and simulation tools speed up iteration cycles; engineers who can set up, validate and interpret AI-generated design options will be more productive than those who design manually only.',
+  emergingTech:['Generative design / AI-assisted CAD','Robotics & automation','Electric vehicle components','3D printing & additive manufacturing'],
+  predictions:['Mechatronics-adjacent mechanical roles (robotics, automation) grow faster than pure design roles.','Generative design tools shift the job from "drawing parts" to "validating and refining AI-proposed designs."'],
+  toolsMeta:[{c:'Software',d:'Industry-standard 2D/3D drafting tool.'},{c:'Software',d:'Parametric 3D CAD modeling widely used in product design.'},{c:'Software',d:'Advanced CAD/CAM platform used heavily in aerospace and automotive.'},{c:'Software',d:'Simulation and finite-element analysis for stress, thermal and fluid problems.'}],
+  certsB:['Autodesk Certified User (AutoCAD)','SolidWorks CSWA (Associate)'], certsI:['SolidWorks CSWP (Professional)','Six Sigma Green Belt'], certsA:['ANSYS certified simulation specialist','Six Sigma Black Belt'], certsFree:['Autodesk free student licenses + tutorials','NPTEL Mechanical Engineering courses']
+},
+ce:{
+  industries:['Construction & infrastructure firms','Real estate developers','Government infrastructure projects','Urban planning & consultancy'],
+  hiringDesc:'Hiring is closely tied to infrastructure project cycles; BIM (Revit) and project-management (Primavera) skills significantly widen job options beyond pure site-engineering roles.',
+  futureFive:'Government infrastructure spending and urban development keep core civil roles steady; BIM-based design and project-management roles grow fastest within the branch.',
+  futureTen:'Sustainable/green construction practices and smart-city projects become a larger share of civil engineering work, alongside traditional roads, buildings and structures.',
+  aiImpact:'AI-assisted structural analysis and generative design tools speed up early-stage design checks, while site execution, safety and project management remain heavily human-driven.',
+  emergingTech:['Building Information Modeling (BIM)','Green / sustainable construction','Smart city infrastructure','AI-assisted structural analysis'],
+  predictions:['BIM-certified civil engineers are preferred over CAD-only candidates for most new design roles.','Sustainability/green-building knowledge becomes a standard expectation, not a specialization.'],
+  toolsMeta:[{c:'Software',d:'Industry-standard 2D/3D drafting tool.'},{c:'Software',d:'Building Information Modeling (BIM) platform for design & coordination.'},{c:'Software',d:'Structural analysis and design software.'},{c:'Software',d:'Project scheduling and construction management platform.'}],
+  certsB:['Autodesk Certified User (AutoCAD)','NPTEL Civil Engineering basics (free)'], certsI:['Autodesk Certified Professional (Revit)','STAAD Pro certification'], certsA:['Project Management Professional (PMP)','LEED Green Associate (sustainability)'], certsFree:['NPTEL/Swayam Civil Engineering courses','Autodesk free student licenses + tutorials']
+}
+};
+Object.keys(EXTRA).forEach(k=> Object.assign(DATA[k], EXTRA[k]));
+
+const CAREER = {
+cse:{levels:[
+  {t:'Intern / Trainee Developer',y:'0–1 yr',s:'₹3–6 LPA'},
+  {t:'Software Engineer I',y:'1–3 yrs',s:'₹6–12 LPA'},
+  {t:'Software Engineer II',y:'3–5 yrs',s:'₹12–20 LPA'},
+  {t:'Senior Software Engineer',y:'5–8 yrs',s:'₹20–35 LPA'},
+  {t:'Staff / Lead Engineer',y:'8–12 yrs',s:'₹35–55 LPA'},
+  {t:'Architect / Engineering Manager',y:'12+ yrs',s:'₹55 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Engineer → Staff Engineer → Principal Engineer → Distinguished Engineer / Architect — go deep on system design and stay hands-on with code.'},
+  {n:'Management track',d:'Team Lead → Engineering Manager → Senior EM → Director of Engineering — shift toward people management, planning and cross-team strategy.'},
+  {n:'Consulting / freelance',d:'Build a portfolio + niche specialty → independent contractor → boutique dev agency founder — trade stability for flexibility and higher per-hour rates.'}]},
+aiml:{levels:[
+  {t:'ML Intern',y:'0–1 yr',s:'₹4–7 LPA'},
+  {t:'ML Engineer I',y:'1–3 yrs',s:'₹8–15 LPA'},
+  {t:'ML Engineer II',y:'3–5 yrs',s:'₹15–25 LPA'},
+  {t:'Senior ML / AI Engineer',y:'5–8 yrs',s:'₹25–45 LPA'},
+  {t:'Staff ML Engineer / Applied Scientist',y:'8–12 yrs',s:'₹45–70 LPA'},
+  {t:'Head of AI / ML Architect',y:'12+ yrs',s:'₹70 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior ML Engineer → Staff Engineer → Principal Applied Scientist — own model architecture, evaluation and deployment at scale.'},
+  {n:'Research track',d:'Applied Scientist → Research Scientist → Research Lead — push toward novel model techniques, often paired with publications.'},
+  {n:'Management track',d:'ML Team Lead → AI Engineering Manager → Head of AI — balance research direction with team and product delivery.'}]},
+ds:{levels:[
+  {t:'Data Analyst Intern',y:'0–1 yr',s:'₹3–6 LPA'},
+  {t:'Data Analyst',y:'1–3 yrs',s:'₹6–11 LPA'},
+  {t:'Data Scientist',y:'3–5 yrs',s:'₹11–20 LPA'},
+  {t:'Senior Data Scientist',y:'5–8 yrs',s:'₹20–35 LPA'},
+  {t:'Lead Data Scientist / Analytics Manager',y:'8–12 yrs',s:'₹35–55 LPA'},
+  {t:'Head of Data / Chief Data Officer',y:'12+ yrs',s:'₹55 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Data Scientist → Staff DS → Principal Data Scientist — deepen modeling, causal inference and experimentation expertise.'},
+  {n:'Analytics engineering track',d:'Analytics Engineer → Senior Analytics Engineer → Data Platform Lead — focus on pipelines, dbt and the modern data stack.'},
+  {n:'Management track',d:'Analytics Team Lead → Analytics Manager → Head of Data — own roadmap, hiring and stakeholder strategy.'}]},
+net:{levels:[
+  {t:'NOC / Network Trainee',y:'0–1 yr',s:'₹3–5 LPA'},
+  {t:'Network Engineer',y:'1–3 yrs',s:'₹5–9 LPA'},
+  {t:'Senior Network Engineer',y:'3–6 yrs',s:'₹9–16 LPA'},
+  {t:'Network Architect',y:'6–10 yrs',s:'₹16–28 LPA'},
+  {t:'Principal Network/Security Architect',y:'10–15 yrs',s:'₹28–45 LPA'},
+  {t:'Head of Infrastructure / CISO-track',y:'15+ yrs',s:'₹45 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Network Engineer → Network Architect → Principal Architect — specialize in SD-WAN, zero-trust and large-scale design.'},
+  {n:'Security track',d:'Network Security Engineer → Security Architect → CISO — pivot fully into cybersecurity leadership.'},
+  {n:'Management track',d:'NOC Team Lead → Infrastructure Manager → Head of IT Infrastructure — own uptime, budgets and vendor relationships.'}]},
+it:{levels:[
+  {t:'IT Support / Helpdesk Trainee',y:'0–1 yr',s:'₹2.5–4.5 LPA'},
+  {t:'IT/Cloud Administrator',y:'1–3 yrs',s:'₹4.5–8 LPA'},
+  {t:'Senior Systems / Cloud Engineer',y:'3–6 yrs',s:'₹8–15 LPA'},
+  {t:'Cloud Solutions Architect',y:'6–10 yrs',s:'₹15–28 LPA'},
+  {t:'Principal Architect / IT Manager',y:'10–15 yrs',s:'₹28–45 LPA'},
+  {t:'Head of IT / Director of Infrastructure',y:'15+ yrs',s:'₹45 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Cloud Engineer → Cloud Architect → Principal Architect — go deep on multi-cloud design and automation.'},
+  {n:'Security track',d:'IT Security Analyst → Security Engineer → CISM/CISO-track — specialize in governance, risk and compliance.'},
+  {n:'Management track',d:'Team Lead → IT Manager → Head of IT — own service delivery, budgets and vendor contracts.'}]},
+ece:{levels:[
+  {t:'Hardware/Embedded Intern',y:'0–1 yr',s:'₹3–6 LPA'},
+  {t:'Embedded/Hardware Engineer',y:'1–3 yrs',s:'₹6–11 LPA'},
+  {t:'Senior Embedded/VLSI Engineer',y:'3–6 yrs',s:'₹11–20 LPA'},
+  {t:'Lead Hardware/Firmware Engineer',y:'6–10 yrs',s:'₹20–35 LPA'},
+  {t:'Principal Engineer / Chip Architect',y:'10–15 yrs',s:'₹35–55 LPA'},
+  {t:'Director of Hardware Engineering',y:'15+ yrs',s:'₹55 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Embedded Engineer → Principal Engineer → Chip/Systems Architect — go deep on silicon, firmware or RF design.'},
+  {n:'IoT/Product track',d:'IoT Engineer → Product Hardware Lead → Head of Hardware Product — bridge hardware with connected-product strategy.'},
+  {n:'Management track',d:'Team Lead → Engineering Manager → Director of Hardware — own program delivery across hardware teams.'}]},
+eee:{levels:[
+  {t:'Graduate Engineer Trainee',y:'0–1 yr',s:'₹3–5 LPA'},
+  {t:'Electrical/Power Engineer',y:'1–3 yrs',s:'₹5–9 LPA'},
+  {t:'Senior Power/Automation Engineer',y:'3–6 yrs',s:'₹9–16 LPA'},
+  {t:'Lead Engineer (Power/EV/Renewables)',y:'6–10 yrs',s:'₹16–28 LPA'},
+  {t:'Principal Engineer / Project Head',y:'10–15 yrs',s:'₹28–45 LPA'},
+  {t:'General Manager / Director (Engineering)',y:'15+ yrs',s:'₹45 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Engineer → Principal Engineer → Chief Engineer — specialize in power systems, EV powertrains or grid design.'},
+  {n:'Project/management track',d:'Site Engineer → Project Manager → Project Director — own large infrastructure or plant projects end-to-end.'},
+  {n:'Consulting track',d:'Energy auditor/consultant → independent consultant → consulting firm partner — advise on efficiency, renewables and compliance.'}]},
+me:{levels:[
+  {t:'Graduate Engineer Trainee',y:'0–1 yr',s:'₹3–5 LPA'},
+  {t:'Design/Manufacturing Engineer',y:'1–3 yrs',s:'₹5–9 LPA'},
+  {t:'Senior Design/Production Engineer',y:'3–6 yrs',s:'₹9–16 LPA'},
+  {t:'Lead Engineer (Design/Robotics)',y:'6–10 yrs',s:'₹16–28 LPA'},
+  {t:'Principal Engineer / Plant Head',y:'10–15 yrs',s:'₹28–45 LPA'},
+  {t:'General Manager / Director (Operations)',y:'15+ yrs',s:'₹45 LPA+'}],
+  tracks:[
+  {n:'Technical track',d:'Senior Design Engineer → Principal Engineer → Chief Engineer — go deep on CAD/CAM, simulation or robotics design.'},
+  {n:'Production/management track',d:'Production Engineer → Plant Manager → Director of Operations — own manufacturing throughput, quality and teams.'},
+  {n:'Consulting track',d:'Six Sigma specialist → independent consultant → process-improvement firm partner — advise on efficiency and quality systems.'}]},
+ce:{levels:[
+  {t:'Site Engineer Trainee',y:'0–1 yr',s:'₹3–5 LPA'},
+  {t:'Site / Design Engineer',y:'1–3 yrs',s:'₹5–9 LPA'},
+  {t:'Senior Site/Structural Engineer',y:'3–6 yrs',s:'₹9–16 LPA'},
+  {t:'Project Manager',y:'6–10 yrs',s:'₹16–28 LPA'},
+  {t:'Senior Project Manager / Principal Engineer',y:'10–15 yrs',s:'₹28–45 LPA'},
+  {t:'Construction Director / VP Projects',y:'15+ yrs',s:'₹45 LPA+'}],
+  tracks:[
+  {n:'Technical/design track',d:'Structural Engineer → Senior Structural Engineer → Principal Structural Engineer — specialize in design, BIM and analysis.'},
+  {n:'Project management track',d:'Site Engineer → Project Manager → Construction Director — own project delivery, schedules and budgets end-to-end.'},
+  {n:'Consulting track',d:'PMP-certified consultant → independent consultant → infrastructure consulting firm partner — advise on planning and execution.'}]}
+};
+
+
+function renderCards(){
+  const csWrap = document.getElementById('grid-cs');
+  const coreWrap = document.getElementById('grid-core');
+  BRANCHES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className='bcard';
+    el.onclick=()=>selectBranch(b.id);
+    el.innerHTML = `<div class="ico">${b.icon}</div><h3>${b.name}</h3><p>${b.desc}</p><span class="tag">${b.short}</span>`;
+    (b.group==='cs'?csWrap:coreWrap).appendChild(el);
+  });
+}
+renderCards();
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(id==='dashboard') renderDashboard();
+}
+function goHome(){ showView('home'); }
+
+function selectBranch(id){
+  currentBranch = BRANCHES.find(b=>b.id===id);
+  chatHistory = [];
+  document.getElementById('loadTitle').textContent = `Generating roadmap for ${currentBranch.name}…`;
+  showView('loading');
+  if(isLoggedIn()){
+    apiFetch('/user/branch', {method:'PATCH', body:JSON.stringify({branchId:id})}).catch(()=>{});
+  }
+  setTimeout(()=>{ buildRoadmap(id); showView('roadmap'); }, 250);
+}
+
+const TABS = [
+  {id:'demand', label:'📈 Market demand'},
+  {id:'future', label:'🔮 Future scope'},
+  {id:'skills', label:'💡 Top skills'},
+  {id:'tools', label:'🛠 Tools'},
+  {id:'resources', label:'📚 Resources'},
+  {id:'certs', label:'🎓 Certifications'},
+  {id:'projects', label:'🚀 Projects'},
+  {id:'careerpath', label:'🪜 Career path'},
+  {id:'salary', label:'💰 Salary'},
+  {id:'companies', label:'🏢 Companies'},
+  {id:'plan', label:'🗓 90-day plan'},
+  {id:'mentor', label:'🤖 AI mentor'}
+];
+
+function buildRoadmap(id){
+  const b = currentBranch, d = DATA[id];
+  document.getElementById('rmTitle').textContent = b.name;
+  document.getElementById('rmSub').textContent = `AI-generated career roadmap · ${b.short}`;
+
+  const tabbar = document.getElementById('tabbar');
+  tabbar.innerHTML='';
+  TABS.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='tab'+(t.id===activeTab?' active':'');
+    el.textContent=t.label;
+    el.onclick=()=>{ activeTab=t.id; renderPanels(); };
+    tabbar.appendChild(el);
+  });
+  renderPanels();
+}
+
+function renderPanels(){
+  document.querySelectorAll('#tabbar .tab').forEach((el,i)=>{ el.classList.toggle('active', TABS[i].id===activeTab); });
+  const b=currentBranch, d=DATA[b.id];
+  const panels=document.getElementById('panels');
+  panels.innerHTML = `<div class="panel active">${panelHTML(activeTab,b,d)}</div>`;
+  if(activeTab==='demand') drawDemandChart(d);
+  if(activeTab==='salary') drawSalaryChart();
+  if(activeTab==='mentor') initChat();
+  if(activeTab==='plan') initPlanCheckboxes();
+}
+
+function panelHTML(tab,b,d){
+  if(tab==='demand') return `
+    <div class="stat-row">
+      <div class="stat"><div class="label">Demand level</div><div class="val"><span class="badge ${d.demand==='High'?'high':'med'}">${d.demand}</span></div></div>
+      <div class="stat"><div class="label">Industry growth</div><div class="val">${d.growth}</div></div>
+      <div class="stat"><div class="label">Hiring trend</div><div class="val">↑ Rising</div></div>
+      <div class="stat"><div class="label">Top recruiting companies</div><div class="val" style="font-size:14px;">${d.companies.slice(0,2).join(', ')}…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;"><h3>Hiring trends</h3>
+      <p style="color:var(--text-dim);font-size:13.5px;line-height:1.7;margin:0 0 14px;">${d.hiringDesc}</p>
+      <h3 style="font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;">Top recruiting industries</h3>
+      <div>${d.industries.map(i=>`<span class="chip">${i}</span>`).join('')}</div>
+    </div>
+    <div class="card"><h3>Demand by year (illustrative)</h3><div class="chart-box"><canvas id="demandChart"></canvas></div></div>`;
+
+  if(tab==='future') return `
+    <div class="stat-row">
+      <div class="stat"><div class="label">5-year outlook</div><div class="val" style="font-size:14px;font-weight:600;">${d.futureFive}</div></div>
+      <div class="stat"><div class="label">10-year outlook</div><div class="val" style="font-size:14px;font-weight:600;">${d.futureTen}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;"><h3>AI impact analysis</h3>
+      <p style="color:var(--text-dim);font-size:13.5px;line-height:1.7;margin:0;">${d.aiImpact}</p>
+    </div>
+    <div class="card" style="margin-bottom:16px;"><h3>Emerging technologies</h3>
+      <div>${d.emergingTech.map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+    </div>
+    <div class="card"><h3>Industry predictions</h3>
+      <ul style="margin:0;padding-left:18px;color:var(--text-dim);font-size:13.5px;line-height:1.8;">
+        ${d.predictions.map(p=>`<li>${p}</li>`).join('')}
+      </ul>
+    </div>`;
+
+  if(tab==='skills') return `<div class="skill-grid">${d.skills.map(s=>`
+    <div class="skill-item">
+      <div class="top"><h4>${s.n}</h4><span class="badge ${s.d>80?'high':'med'}">${s.d}/100 demand</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${s.d}%"></div></div>
+      <div class="meta-row"><span>💰 ${s.sal}</span><span>⏱ ${s.dur}</span><span>📊 ${s.diff}</span></div>
+      <div style="font-size:12.5px;color:var(--text-dim);margin-top:10px;border-top:1px solid var(--card-border);padding-top:8px;">Industry usage: actively used at ${d.companies.slice(0,2).join(' & ')} and similar ${currentBranch.short} teams across ${d.industries[0].toLowerCase()}.</div>
+    </div>`).join('')}</div>`;
+
+  if(tab==='tools') return `<div class="skill-grid">${d.tools.map((t,i)=>`
+    <div class="skill-item">
+      <div class="top"><h4>${t}</h4><span class="badge med">${d.toolsMeta[i].c}</span></div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.6;">${d.toolsMeta[i].d}</div>
+    </div>`).join('')}</div>`;
+
+  if(tab==='resources') return `<div class="res-table">${d.skills.map(s=>`
+    <div class="res-row"><strong>${s.n}</strong>
+      <div>
+        <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.n)}+full+course" target="_blank">YouTube playlist ↗</a>
+        <a href="https://www.coursera.org/search?query=${encodeURIComponent(s.n)}" target="_blank">Free course ↗</a>
+        <a href="https://github.com/search?q=${encodeURIComponent(s.n)}&type=repositories" target="_blank">GitHub repos ↗</a>
+        <a href="https://roadmap.sh/search?q=${encodeURIComponent(s.n)}" target="_blank">roadmap.sh ↗</a>
+      </div></div>`).join('')}</div>`;
+
+  if(tab==='certs') return `<div class="cert-cols">
+    <div class="col"><h4>Beginner</h4><ul>${d.certsB.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+    <div class="col"><h4>Intermediate</h4><ul>${d.certsI.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+    <div class="col"><h4>Advanced</h4><ul>${d.certsA.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+    <div class="col"><h4>Free certifications</h4><ul>${d.certsFree.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+  </div>
+  <div class="card" style="margin-top:16px;"><h3>Industry-valued certifications</h3>
+    <p style="color:var(--text-dim);font-size:13px;margin:0 0 10px;">The credentials recruiters most often look for in ${currentBranch.short} candidates:</p>
+    <div>${[...d.certsI, ...d.certsA].slice(0,4).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+  </div>`;
+
+  if(tab==='projects') return renderProjects(d);
+
+  if(tab==='careerpath'){
+    const cp = CAREER[b.id];
+    return `
+    <div class="flow">
+      ${cp.levels.map((lv,i)=>`
+        <div class="node" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 22px;">
+          <span>${lv.t}</span>
+          <span style="font-size:11px;font-weight:600;color:var(--text-dim);">${lv.y} · ${lv.s}</span>
+        </div>
+        ${i<cp.levels.length-1?'<div class="arrow">↓</div>':''}`).join('')}
+    </div>
+    <div class="paths-grid">
+      ${cp.tracks.map((tr,i)=>`<div class="card"><h3>Path ${String.fromCharCode(65+i)} — ${tr.n}</h3><p style="font-size:13px;color:var(--text-dim);">${tr.d}</p></div>`).join('')}
+    </div>`;
+  }
+if(tab==='salary') return `
+    <div class="card"><h3>India salary bands</h3>
+      <div class="stat-row">
+        <div class="stat"><div class="label">Fresher</div><div class="val">${d.salaryBands.fresher}</div></div>
+        <div class="stat"><div class="label">2–5 yrs</div><div class="val">${d.salaryBands.mid}</div></div>
+        <div class="stat"><div class="label">5–10 yrs</div><div class="val">${d.salaryBands.senior}</div></div>
+        <div class="stat"><div class="label">Senior</div><div class="val">${d.salaryBands.lead}</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>Global comparison (annual, USD equivalent)</h3>
+      <div class="legend-row" id="salLegend"></div>
+      <div class="chart-box"><canvas id="salaryChart"></canvas></div>
+    </div>`;
+
+  if(tab==='companies') return `<div class="card"><h3>Top companies hiring ${b.short} talent</h3>
+    <div class="company-grid">${d.companies.map(c=>`<div class="company-card">${c}</div>`).join('')}</div></div>`;
+
+  if(tab==='plan') return renderPlan();
+
+  if(tab==='mentor') return `
+    <div class="card">
+      <h3>AI career mentor</h3>
+      <div class="suggest-row">
+        <span class="suggest-chip" onclick="askMentor('What skills should I learn first?')">Skills to learn first?</span>
+        <span class="suggest-chip" onclick="askMentor('What is the salary range?')">Salary range?</span>
+        <span class="suggest-chip" onclick="askMentor('Suggest a beginner project')">Beginner project idea</span>
+        <span class="suggest-chip" onclick="askMentor('Which certification should I get?')">Best certification?</span>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" placeholder="Ask about skills, careers, certifications…" onkeydown="if(event.key==='Enter')sendChat()">
+          <span class="pill-btn" onclick="sendChat()">Send</span>
+        </div>
+      </div>
+    </div>`;
+  return '';
+}
+
+/* ---------- Projects ---------- */
+let projLevel='Beginner';
+function renderProjects(d){
+  const base = d.skills.map(s=>s.n);
+  const levels = {
+    Beginner: base.map((s,i)=>({t:`${s} mini-project`, desc:`A guided starter project to practice core concepts of ${s.toLowerCase()}.`, tech:d.tools.slice(0,2).join(', '), diff:'Beginner', time:'1–2 weeks'})),
+    Intermediate: base.map((s,i)=>({t:`Applied ${s} system`, desc:`Build a working application that applies ${s.toLowerCase()} to a real-world scenario.`, tech:d.tools.slice(0,3).join(', '), diff:'Intermediate', time:'3–4 weeks'})),
+    Advanced: base.map((s,i)=>({t:`Production-grade ${s} platform`, desc:`Design and ship an end-to-end, deployable platform centered on ${s.toLowerCase()}.`, tech:d.tools.join(', '), diff:'Advanced', time:'6–8 weeks'}))
+  };
+  const cards = levels[projLevel].map(p=>`
+    <div class="proj-card"><h4>${p.t}</h4><p>${p.desc}</p>
+      <div class="meta-row"><span>🛠 ${p.tech}</span></div>
+      <div class="meta-row"><span>📊 ${p.diff}</span><span>⏱ ${p.time}</span></div>
+    </div>`).join('');
+  return `<div class="proj-tabs">
+      <span class="tab proj-level-tab ${projLevel==='Beginner'?'active':''}" onclick="setProjLevel('Beginner')">Beginner</span>
+      <span class="tab proj-level-tab ${projLevel==='Intermediate'?'active':''}" onclick="setProjLevel('Intermediate')">Intermediate</span>
+      <span class="tab proj-level-tab ${projLevel==='Advanced'?'active':''}" onclick="setProjLevel('Advanced')">Advanced</span>
+    </div>
+    <div class="proj-grid">${cards}</div>`;
+}
+function setProjLevel(l){ projLevel=l; renderPanels(); }
+
+/* ---------- 90-day plan ---------- */
+function renderPlan(){
+  return `
+    <div class="progress-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim);margin-bottom:6px;"><span>Overall progress</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="planFill"></div></div>
+    </div>
+    <div class="plan-phase"><h4>Days 1–30 · Fundamentals</h4><div class="plan-list">
+      <label><input type="checkbox" data-k="p1">Complete foundational course on core tools</label>
+      <label><input type="checkbox" data-k="p2">Daily 1-hour focused practice</label>
+      <label><input type="checkbox" data-k="p3">Set weekly learning goals & review them</label>
+    </div></div>
+    <div class="plan-phase"><h4>Days 31–60 · Intermediate skills & portfolio</h4><div class="plan-list">
+      <label><input type="checkbox" data-k="p4">Build 2 intermediate projects</label>
+      <label><input type="checkbox" data-k="p5">Push all work to GitHub regularly</label>
+      <label><input type="checkbox" data-k="p6">Start a public portfolio page</label>
+    </div></div>
+    <div class="plan-phase"><h4>Days 61–90 · Advanced & job-ready</h4><div class="plan-list">
+      <label><input type="checkbox" data-k="p7">Ship one advanced/production project</label>
+      <label><input type="checkbox" data-k="p8">Rewrite resume & get it reviewed</label>
+      <label><input type="checkbox" data-k="p9">Apply to internships/jobs + mock interviews</label>
+    </div></div>`;
+}
+function initPlanCheckboxes(){
+  const saved = JSON.parse(localStorage.getItem('cc_plan_'+currentBranch.id) || '{}');
+  document.querySelectorAll('#panels input[type=checkbox]').forEach(cb=>{
+    cb.checked = !!saved[cb.dataset.k];
+    cb.onchange = ()=>{
+      saved[cb.dataset.k]=cb.checked;
+      localStorage.setItem('cc_plan_'+currentBranch.id, JSON.stringify(saved));
+      if(isLoggedIn()){
+        apiFetch('/user/plan-progress', {method:'PATCH', body:JSON.stringify({branchId:currentBranch.id, taskKey:cb.dataset.k, done:cb.checked})}).catch(()=>{});
+      }
+      updatePlanProgress();
+    };
+  });
+  updatePlanProgress();
+}
+function updatePlanProgress(){
+  const boxes = document.querySelectorAll('#panels input[type=checkbox]');
+  const total = boxes.length;
+  const checked = [...boxes].filter(b=>b.checked).length;
+  const pct = total? Math.round(checked/total*100):0;
+  const fill = document.getElementById('planFill');
+  if(fill){ fill.style.width=pct+'%'; document.getElementById('planPct').textContent=pct+'%'; }
+}
+
+/* ---------- Charts ---------- */
+function drawDemandChart(d){
+  const ctx=document.getElementById('demandChart');
+  if(!ctx) return;
+  new Chart(ctx,{type:'line',data:{labels:['2022','2023','2024','2025','2026'],
+    datasets:[{label:'Relative demand index',data:[55,64,72,84,d.demand==='High'?95:78],borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.15)',fill:true,tension:.35,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#9aa3bf'},grid:{color:'rgba(255,255,255,.06)'}},x:{ticks:{color:'#9aa3bf'},grid:{display:false}}}}});
+}
+function drawSalaryChart(){
+  const ctx=document.getElementById('salaryChart');
+  if(!ctx) return;
+  const labels=['India','USA','UK','Canada','Germany','Australia'];
+  const fresher=[8,65,40,45,48,50];
+  const senior=[28,150,95,110,105,120];
+  document.getElementById('salLegend').innerHTML = `<span><span class="sw" style="background:#22d3ee"></span>Fresher (k USD equiv.)</span><span><span class="sw" style="background:#818cf8"></span>Senior (k USD equiv.)</span>`;
+  new Chart(ctx,{type:'bar',data:{labels,datasets:[
+    {label:'Fresher',data:fresher,backgroundColor:'#22d3ee'},
+    {label:'Senior',data:senior,backgroundColor:'#818cf8'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#9aa3bf'},grid:{color:'rgba(255,255,255,.06)'}},x:{ticks:{color:'#9aa3bf'},grid:{display:false}}}}});
+}
+
+/* ---------- AI mentor (rule-based demo) ---------- */
+function initChat(){
+  const box=document.getElementById('chatMsgs');
+  if(box.dataset.inited) return;
+  box.dataset.inited='1';
+  addMsg('bot', `Hi! I'm your AI career mentor for ${currentBranch.name}. Ask me about skills, salaries, projects or certifications.`);
+}
+function addMsg(role,text){
+  const box=document.getElementById('chatMsgs');
+  const el=document.createElement('div');
+  el.className='msg '+role;
+  el.textContent=text;
+  box.appendChild(el);
+  box.scrollTop=box.scrollHeight;
+}
+function askMentor(q){ document.getElementById('chatInput').value=q; sendChat(); }
+let chatHistory = [];
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const sendBtn=document.querySelector('.chat-input-row .pill-btn');
+  const q=input.value.trim();
+  if(!q) return;
+  addMsg('user',q);
+  input.value='';
+  input.disabled = true;
+  if(sendBtn) sendBtn.style.pointerEvents='none';
+
+  if(isLoggedIn()){
+    addMsg('bot','…thinking…');
+    const box=document.getElementById('chatMsgs');
+    const thinkingEl = box.lastChild;
+    try{
+      let data;
+      try{
+        data = await apiFetch('/chat/'+currentBranch.id, {method:'POST', body:JSON.stringify({message:q})});
+      }catch(firstErr){
+        await new Promise(r=>setTimeout(r, 2500));
+        data = await apiFetch('/chat/'+currentBranch.id, {method:'POST', body:JSON.stringify({message:q})});
+      }
+      thinkingEl.textContent = data.reply;
+    }catch(e){
+      thinkingEl.textContent = mentorReply(q);
+    }
+    box.scrollTop = box.scrollHeight;
+  } else {
+    setTimeout(()=>addMsg('bot', mentorReply(q) + ' (Sign in for a real AI-powered mentor.)'), 450);
+  }
+
+  input.disabled = false;
+  if(sendBtn) sendBtn.style.pointerEvents='';
+  input.focus();
+}
+function mentorReply(q){
+  const d=DATA[currentBranch.id];
+  const ql=q.toLowerCase();
+
+  // 1. Does the question mention a specific skill/tool by name? Answer about THAT one.
+  const namedSkill = d.skills.find(s=> ql.includes(s.n.toLowerCase()) || s.n.toLowerCase().split(/[\s/&]+/).some(w=>w.length>3 && ql.includes(w)));
+  const namedTool = d.tools.find(t=> ql.includes(t.toLowerCase()));
+
+  if(namedSkill){
+    const opts = [
+      `${namedSkill.n} has a demand score of ${namedSkill.d}/100 — salary potential is ${namedSkill.sal}, difficulty is ${namedSkill.diff}, and it typically takes ${namedSkill.dur} to get job-ready in it.`,
+      `Good pick. ${namedSkill.n} is ${namedSkill.diff.toLowerCase()} to learn, usually takes ${namedSkill.dur}, and pays around ${namedSkill.sal} in India. Check the Resources tab for free courses on it.`,
+      `${namedSkill.n}: difficulty ${namedSkill.diff}, demand ${namedSkill.d}/100, expect ${namedSkill.dur} of focused learning. Pair it with ${d.tools[0]} for a stronger portfolio piece.`
+    ];
+    return opts[chatHistory.filter(h=>h.skill===namedSkill.n).length % opts.length] + addHist(namedSkill.n);
+  }
+  if(namedTool){
+    return `${namedTool} is one of the core tools for ${currentBranch.short}. It shows up across ${d.skills.filter(s=>true).length} of the top skill areas here — start with a free crash course, then use it inside a real beginner project (see the Projects tab).` + addHist(namedTool);
+  }
+
+  // 2. Topic-based, but rotate phrasing and pull a different fact each time
+  if(/skill/.test(ql)){
+    const idx = chatHistory.filter(h=>h.topic==='skill').length % d.skills.length;
+    const s = d.skills[idx];
+    return `One worth prioritizing right now: ${s.n} (demand ${s.d}/100, ${s.sal}, ~${s.dur}). Want me to suggest the next one too?` + addHist(null,'skill');
+  }
+  if(/salary|pay|earn|income/.test(ql)){
+    return `In India: freshers in ${currentBranch.short} typically start around ${d.skills[0].sal}, mid-level (2–5 yrs) around ${d.skills[1].sal}, and senior folks (5–10 yrs) around ${d.skills[2].sal}. Globally it's higher — check the Salary tab for a country-by-country chart.` + addHist(null,'salary');
+  }
+  if(/project/.test(ql)){
+    const idx = chatHistory.filter(h=>h.topic==='project').length % d.skills.length;
+    const s = d.skills[idx];
+    return `Try building something around ${s.n.toLowerCase()} using ${d.tools.slice(0,2).join(' and ')}. Full beginner/intermediate/advanced versions of this are in the Projects tab.` + addHist(null,'project');
+  }
+  if(/cert/.test(ql)){
+    const idx = chatHistory.filter(h=>h.topic==='cert').length % d.certsB.length;
+    return `Start with ${d.certsB[idx]} — it's free/low-cost and a good entry point. Once you've got a project under your belt, move to ${d.certsI[0]}.` + addHist(null,'cert');
+  }
+  if(/compan|hire|recruit|job/.test(ql)){
+    return `Companies actively hiring ${currentBranch.short} talent right now include ${d.companies.slice(0,4).join(', ')}. Tailor your resume keywords to the specific role's tools list for better ATS matches.` + addHist(null,'company');
+  }
+  if(/future|outlook|scope/.test(ql)){
+    return `${currentBranch.short} is projected to grow at ${d.growth}, with demand staying ${d.demand.toLowerCase()} over the next 5 years as AI tools augment rather than replace the role. See the Future Scope tab for the full breakdown.` + addHist(null,'future');
+  }
+
+  // 3. Genuine fallback — still varies, and nudges toward something useful
+  const fallbacks = [
+    `I don't have a specific answer for that yet in this demo — try asking about a named skill (like "${d.skills[0].n}"), salary, projects, certifications, or companies.`,
+    `Could you be more specific? I can dig into any of these for ${currentBranch.short}: ${d.skills.map(s=>s.n).join(', ')}.`,
+    `That's outside what this demo mentor covers — but I can tell you about tools (${d.tools.slice(0,3).join(', ')}), salary bands, or project ideas if you ask directly.`
+  ];
+  return fallbacks[chatHistory.length % fallbacks.length];
+}
+
+function addHist(skill, topic){
+  chatHistory.push({skill, topic});
+  return '';
+}
+
+/* ---------- Save / dashboard / download ---------- */
+function saveProgress(){
+  localStorage.setItem('cc_saved_branch', currentBranch.id);
+  if(isLoggedIn()){
+    apiFetch('/user/branch', {method:'PATCH', body:JSON.stringify({branchId:currentBranch.id})})
+      .then(()=> alert('Roadmap saved to your account.'))
+      .catch(()=> alert('Saved locally — could not reach the server right now.'));
+  } else {
+    alert('Saved locally on this device. Sign in to save it to your account so it follows you across devices.');
+  }
+}
+async function renderDashboard(){
+  if(isLoggedIn()){
+    try{
+      const data = await apiFetch('/user/dashboard');
+      const b = BRANCHES.find(x=>x.id===data.selectedBranch);
+      document.getElementById('dashBranch').textContent = b ? b.name : 'No branch saved yet';
+      document.getElementById('dashProgressFill').style.width=(data.planProgressPct||0)+'%';
+      document.getElementById('dashProgressLabel').textContent=(data.planProgressPct||0)+'% complete';
+      if(b){
+        const d=DATA[b.id];
+        document.getElementById('dashRecs').innerHTML = `Signed in as <strong>${data.name}</strong>.<br><br>Focus next on <strong>${d.skills[0].n}</strong> and <strong>${d.skills[1].n}</strong>.<br><br>Recommended certification: <strong>${d.tools[0]} associate</strong>.<br><br>Top recruiters: ${d.companies.slice(0,3).join(', ')}.`;
+      } else {
+        document.getElementById('dashRecs').innerHTML = 'Select a branch to get personalized recommendations.';
+      }
+      return;
+    }catch(e){ /* fall through to local view below */ }
+  }
+  const savedId = localStorage.getItem('cc_saved_branch');
+  const b = BRANCHES.find(x=>x.id===savedId);
+  document.getElementById('dashBranch').textContent = b ? b.name : 'No branch saved yet';
+  if(b){
+    const saved = JSON.parse(localStorage.getItem('cc_plan_'+b.id) || '{}');
+    const total=9, checked=Object.values(saved).filter(Boolean).length;
+    const pct=Math.round(checked/total*100);
+    document.getElementById('dashProgressFill').style.width=pct+'%';
+    document.getElementById('dashProgressLabel').textContent=pct+'% complete';
+    const d=DATA[b.id];
+    document.getElementById('dashRecs').innerHTML = `${isLoggedIn()?'':'<em>Sign in to sync this across devices.</em><br><br>'}Focus next on <strong>${d.skills[0].n}</strong> and <strong>${d.skills[1].n}</strong>.<br><br>Recommended certification: <strong>${d.tools[0]} associate</strong>.<br><br>Top recruiters: ${d.companies.slice(0,3).join(', ')}.`;
+  } else {
+    document.getElementById('dashProgressFill').style.width='0%';
+    document.getElementById('dashProgressLabel').textContent='0% complete';
+  }
+}
+function downloadRoadmap(){
+  const b=currentBranch, d=DATA[b.id];
+  let txt = `CAREER COMPASS AI — ROADMAP\n${b.name}\n\n`;
+  txt += `MARKET DEMAND: ${d.demand} (growth ${d.growth})\n\n`;
+  txt += `TOP SKILLS:\n${d.skills.map(s=>`- ${s.n} (${s.sal}, ${s.dur})`).join('\n')}\n\n`;
+  txt += `TOOLS: ${d.tools.join(', ')}\n\n`;
+  txt += `TOP COMPANIES: ${d.companies.join(', ')}\n`;
+  const blob=new Blob([txt],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`${b.short}-roadmap.txt`; a.click();
+}
+
+/* ---------- Theme ---------- */
+function toggleTheme(){
+  const body=document.body;
+  const next = body.getAttribute('data-theme')==='dark'?'light':'dark';
+  body.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next==='dark'?'☀':'🌙';
+}
+</script>
+<style>
+.sf{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.sf label,.mini{font-size:12px;color:var(--text-dim)}.sf label{display:block;margin-bottom:4px}
+.sf input,.sf select,.as textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg2);color:var(--text);font:inherit;font-size:13px}
+.as textarea{min-height:170px;resize:vertical;margin-bottom:10px}
+.row2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:16px}
+.sc{font-size:46px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid var(--card-border);text-align:left}
+.badge.low{background:rgba(248,113,113,.15);color:var(--bad)}
+.as ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+.clog{height:230px;overflow:auto;border:1px solid var(--card-border);border-radius:12px;padding:12px;font-size:13px;margin-bottom:10px}
+.clog div{margin:6px 0;line-height:1.5}.clog .u{color:var(--accent)}
+</style>
+<script>
+(function(){
+const $=i=>document.getElementById(i),D=id=>Object.assign({skills:[],tools:[],companies:[],certsB:[],certsI:[],certsA:[]},DATA[id]||{});
+const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,+v||0)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bsel=(id,s)=>`<select id="${id}">${BRANCHES.map(b=>`<option value="${b.id}" ${b.id===s?'selected':''}>${b.short}</option>`).join('')}</select>`;
+const inp=(l,id,v,t='number')=>`<div><label>${l}</label><input id="${id}" type="${t}" value="${v}"></div>`;
+const bar=(l,v)=>`<div style="margin:8px 0"><div class="mini" style="display:flex;justify-content:space-between"><span>${l}</span><span>${Math.round(cl(v))}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${cl(v)}%"></div></div></div>`;
+const li=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<span class="mini">None 🎉</span>';
+const chips=a=>a.map(x=>`<span class="chip">${esc(x)}</span>`).join('')||'<span class="mini">—</span>';
+const cur=()=>(typeof currentBranch!=='undefined'&&currentBranch&&currentBranch.id)||'cse';
+const MODS=[['rec','🎯','Career Recommendation Engine','Interests, skills & CGPA → best-fit branches/careers'],['path','🗺️','Personalized Learning Path','Week-by-week plan for your level and hours'],['resume','📄','AI Resume Analyzer','ATS score, keyword gaps & fixes'],['interview','🎤','AI Interview Prep','Mock interview with answer scoring'],['predict','📈','Performance Prediction','Predict results & flag at-risk students'],['students','🗂️','Smart Student Management','Student records, risk tracking, CSV export'],['admit','🏫','AI Admission Assistant','Eligibility check + admission Q&A bot']];
+/* 1 Recommendation */
+const INT={coding:{cse:3,it:3,aiml:2,ds:1},ai:{aiml:3,ds:2,cse:1},data:{ds:3,aiml:2,it:1},network:{net:3,it:2,ece:1},hardware:{ece:3,eee:2,me:1},power:{eee:3,ece:1},machines:{me:3,eee:1},build:{ce:3,me:1},math:{aiml:2,ds:2,ece:1,eee:1,cse:1},design:{me:2,ce:2,it:1},sec:{net:2,it:1,cse:1},problem:{cse:2,it:1,me:1,ce:1}};
+const INL={coding:'Coding & apps',ai:'AI / ML',data:'Data & analytics',network:'Networks & cloud',hardware:'Electronics & embedded',power:'Power & energy',machines:'Machines & robotics',build:'Construction',math:'Mathematics',design:'CAD / design',sec:'Cybersecurity',problem:'Problem solving'};
+function recUI(){return `<div class="card"><h3>Select your interests & strengths</h3><div style="margin-bottom:12px">${Object.keys(INL).map(k=>`<label class="chip" style="cursor:pointer"><input type="checkbox" class="ri" value="${k}"> ${INL[k]}</label>`).join('')}</div><div class="sf">${inp('rCg','rCg',7.5)}</div><span class="pill-btn" onclick="AS.rec()">Get recommendations</span><div id="out"></div></div>`}
+function rec(){const s=[...document.querySelectorAll('.ri:checked')].map(e=>e.value);if(!s.length)return $('out').innerHTML='<p class="mini">Select at least one interest.</p>';
+const cg=cl($('rCg').value,0,10),sc=BRANCHES.map(b=>{let v=s.reduce((a,k)=>a+((INT[k]||{})[b.id]||0),0);return{b,p:Math.min(99,Math.round(100*v/(3*s.length)*0.85+cg*1.2))}}).sort((a,b)=>b.p-a.p).slice(0,3);
+$('out').innerHTML='<div class="row2">'+sc.map((x,i)=>{const d=D(x.b.id);return `<div class="card"><span class="badge ${i?'med':'high'}">${i?'Alternative':'Best match'}</span><h3 style="margin-top:10px">${x.b.icon} ${x.b.name}</h3><div class="sc">${x.p}%</div>${bar('Market demand: '+(d.demand||'—')+' · growth '+(d.growth||'—'),x.p)}<div class="mini">Top skills</div>${chips(d.skills.slice(0,3).map(k=>k.n))}<div class="mini" style="margin-top:8px">Hiring: ${esc((d.companies||[]).slice(0,3).join(', '))}</div><br><span class="ghost-btn" onclick="selectBranch('${x.b.id}')">Open full roadmap →</span></div>`}).join('')+'</div>'}
+/* 2 Learning path */
+function pathUI(){return `<div class="card"><h3>Generate your learning path</h3><div class="sf"><div><label>Branch</label>${bsel('pB',cur())}</div><div><label>Current level</label><select id="pL"><option value="0">Beginner</option><option value="1">Intermediate</option><option value="2">Advanced</option></select></div>${inp('Hours / week','pH',10)}${inp('Weeks available','pW',12)}</div><span class="pill-btn" onclick="AS.path()">Generate path</span><div id="out"></div></div>`}
+function path(){const d=D($('pB').value),lv=+$('pL').value,h=cl($('pH').value,1,80),w=cl($('pW').value,4,52);
+const sk=[...d.skills].sort((a,b)=>b.d-a.d).slice(lv?lv:0),n=Math.max(sk.length,1),sw=Math.max(1,Math.floor(w*.6/n));let wk=1;const ph=[];
+sk.forEach(s=>{ph.push([`Weeks ${wk}–${wk+sw-1}`,`Learn <b>${esc(s.n)}</b>`,`${esc(s.dur)} typical · difficulty ${esc(s.diff)} · ≈${sw*h} hrs`]);wk+=sw});
+const t=Math.max(1,Math.round(w*.15));ph.push([`Weeks ${wk}–${wk+t-1}`,'Build a portfolio project',`Use ${esc(d.tools.slice(0,3).join(', '))}`]);wk+=t;
+const c=(lv?d.certsI:d.certsB)[0]||'a relevant certification';ph.push([`Weeks ${wk}–${wk+t-1}`,'Certify',esc(c)]);wk+=t;
+ph.push([`Weeks ${wk}–${Math.max(wk,w)}`,'Job readiness','Resume review (Resume tab) + mock interviews (Interview tab)']);
+$('out').innerHTML=`<p class="mini">${w*h} total study hours across ${w} weeks.</p><div class="skill-grid">`+ph.map(p=>`<div class="skill-item"><div class="top"><h4>${p[1]}</h4><span class="badge high">${p[0]}</span></div><div class="mini">${p[2]}</div></div>`).join('')+'</div>'}
+/* 3 Resume */
+function resumeUI(){return `<div class="card"><h3>Analyze your resume</h3><div class="sf"><div><label>Target branch</label>${bsel('sB',cur())}</div><div><label>Upload .txt (or paste below)</label><input type="file" id="sF" accept=".txt,.md" onchange="AS.file(this)"></div></div><textarea id="sT" placeholder="Paste your resume text here…"></textarea><textarea id="sJ" style="min-height:90px" placeholder="(Optional) Paste a job description to get a JD-match score…"></textarea><span class="pill-btn" onclick="AS.resume()">Analyze</span><div id="out"></div></div>`}
+function file(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>$('sT').value=r.result;r.readAsText(f)}
+function resume(){const t=$('sT').value,L=t.toLowerCase();if(t.trim().length<60)return $('out').innerHTML='<p class="mini">Please paste at least a few lines of resume text.</p>';
+const d=D($('sB').value),kw=[...new Set([...d.skills.map(s=>s.n),...d.tools])],hit=kw.filter(k=>L.includes(k.toLowerCase())||k.toLowerCase().split(/[\s/&]+/).some(w=>w.length>3&&L.includes(w)));
+const secs={Education:/education|b\.?tech|degree|university|college/,Experience:/experience|intern|employment/,Projects:/project/,Skills:/skills|technolog/,Summary:/summary|objective|profile/,Certifications:/certif|course/},got=Object.keys(secs).filter(k=>secs[k].test(L)),miss=Object.keys(secs).filter(k=>!got.includes(k));
+const contact=/[\w.+-]+@[\w-]+\.\w+/.test(t)&&/\d{10}|\+\d{1,3}[\s-]?\d{8,}/.test(t.replace(/[\s-]/g,'')),verbs=(L.match(/\b(built|developed|designed|implemented|led|created|optimi[sz]ed|improved|deployed|analy[sz]ed|automated|managed|reduced|increased)\b/g)||[]).length,mets=(t.match(/\d+(\.\d+)?\s?(%|x|\+|k\b|lpa|users|ms)/gi)||[]).length,wc=t.trim().split(/\s+/).length;
+const sc=Math.round(got.length/6*30+Math.min(hit.length/Math.max(kw.length*.6,1),1)*35+Math.min(verbs/5,1)*10+Math.min(mets/3,1)*10+(wc>=200&&wc<=700?10:wc>=120?5:0)+(contact?5:0));
+const tips=[];if(miss.length)tips.push('Add missing sections: '+miss.join(', '));if(hit.length<kw.length*.5)tips.push('Add more role keywords the ATS looks for (see missing list).');if(verbs<5)tips.push('Start bullets with strong action verbs (built, optimized, deployed).');if(mets<3)tips.push('Quantify impact, e.g. “reduced load time by 30%”.');if(!contact)tips.push('Include a clear email and phone number.');if(wc<200)tips.push('Resume is short — expand projects and experience.');if(wc>700)tips.push('Resume is long — trim to 1–2 pages.');
+$('out').innerHTML=`<div class="row2"><div class="card"><div class="mini">ATS score for ${esc(BRANCHES.find(b=>b.id===$('sB').value).short)}</div><div class="sc">${sc}/100</div>${bar('Sections',got.length/6*100)}${bar('Keyword match',hit.length/Math.max(kw.length,1)*100)}${bar('Action verbs',verbs/5*100)}${bar('Quantified impact',mets/3*100)}</div><div class="card"><h3>Improvements</h3>${li(tips)}</div><div class="card"><h3>Matched keywords</h3>${chips(hit)}</div><div class="card"><h3>Missing keywords</h3>${chips(kw.filter(k=>!hit.includes(k)))}</div></div>`}
+/* 4 Interview */
+const BEH=['Tell me about yourself.','Describe a time you worked in a team and faced a conflict.','Tell me about a project you are proud of and your role in it.','Describe a failure and what you learned.','Why do you want to join this field?','Where do you see yourself in 5 years?'];
+let IV=null;
+function interviewUI(){return `<div class="card"><h3>Mock interview</h3><div class="sf"><div><label>Branch</label>${bsel('iB',cur())}</div></div><span class="pill-btn" onclick="AS.ivStart()">Start 5-question interview</span><div id="out"></div></div>`}
+function ivStart(){const d=D($('iB').value),sh=a=>[...a].sort(()=>Math.random()-.5),sk=sh(d.skills);IV={d,i:0,sc:[],q:[...sh(BEH).slice(0,2),...sk.slice(0,3).map((s,i)=>i==2&&d.tools.length?`What challenges come up when using ${d.tools[0]}, and how do you handle them?`:`Explain ${s.n} and describe a project where you would apply it.`)]};ivQ()}
+function ivQ(){$('out').innerHTML=`<p class="mini">Question ${IV.i+1} of 5</p><h3>${esc(IV.q[IV.i])}</h3><textarea id="iA" placeholder="Type your answer…"></textarea><span class="pill-btn" onclick="AS.ivAns()">Submit answer</span><div id="fb"></div>`}
+function ivAns(){const a=$('iA').value,L=a.toLowerCase(),w=a.trim().split(/\s+/).filter(Boolean).length,k=[...IV.d.skills.map(s=>s.n),...IV.d.tools].filter(x=>L.includes(x.toLowerCase())).length,star=(L.match(/situation|task|action|result|because|therefore|learned|outcome|team/g)||[]).length,m=/\d/.test(a)?1:0;
+const s=Math.round(Math.min(w/60,1)*40+Math.min(star/3,1)*25+Math.min(k/2,1)*20+m*15);IV.sc.push(s);const f=[];if(w<40)f.push('Too short — aim for 50–100 words.');if(star<2)f.push('Use STAR structure: Situation, Task, Action, Result.');if(!k)f.push('Mention relevant technical terms or tools.');if(!m)f.push('Add a number or measurable result.');
+const last=IV.i==4;$('fb').innerHTML=`<div class="card" style="margin-top:12px"><b>Score: ${s}/100</b>${li(f.length?f:['Great answer!'])}<br><span class="pill-btn" onclick="AS.${last?'ivEnd':'ivNext'}()">${last?'See final result':'Next question'}</span></div>`}
+function ivNext(){IV.i++;ivQ()}
+function ivEnd(){const av=Math.round(IV.sc.reduce((a,b)=>a+b,0)/5);$('out').innerHTML=`<div class="card"><div class="mini">Overall interview readiness</div><div class="sc">${av}/100</div><p>${av>=75?'Interview-ready. Keep practicing edge cases.':av>=50?'Good base — structure answers with STAR and add metrics.':'Needs practice — rehearse answers aloud and add specifics.'}</p>${IV.sc.map((s,i)=>bar('Q'+(i+1),s)).join('')}</div>`}
+/* 5 Prediction */
+function pred(a,m,c,as,h,b){if(window.MLM){const q=window.MLM.predict([a,m,c,as,h,b]);return{s:q.p*100,f:{},r:q.p<.4?'High':q.p<.7?'Medium':'Low'}}const f={'Attendance':a*.22,'Internal marks':m*.30,'CGPA':c*10*.18,'Assignments':as*.15,'Study hours':Math.min(h*20,100)*.15};const bp=b*4,s=cl(Object.values(f).reduce((x,y)=>x+y,0)-bp);return{s,f,r:s<50?'High':s<65?'Medium':'Low'}}
+const rb=r=>`<span class="badge ${r=='High'?'low':r=='Medium'?'med':'high'}">${r} risk</span>`;
+function predictUI(){return `<div class="card"><h3>Predict final performance</h3><div class="sf">${inp('Attendance %','xA',82)}${inp('Internal marks %','xM',68)}${inp('Previous CGPA (0–10)','xC',7.2)}${inp('Assignments %','xS',75)}${inp('Study hrs/day','xH',2.5)}${inp('Backlogs','xB',0)}</div><span class="pill-btn" onclick="AS.predict()">Predict</span><div id="out"></div></div>`}
+function predict(){const g=i=>+$(i).value||0,p=pred(cl(g('xA')),cl(g('xM')),cl(g('xC'),0,10),cl(g('xS')),cl(g('xH'),0,12),cl(g('xB'),0,20)),t=[];
+if(g('xA')<75)t.push('Raise attendance above 75%.');if(g('xM')<60)t.push('Focus on weak subjects; attend doubt-clearing sessions.');if(g('xH')<2)t.push('Increase daily study time to 2–3 hours.');if(g('xS')<70)t.push('Submit assignments on time.');if(g('xB')>0)t.push('Clear backlogs before the next semester.');
+$('out').innerHTML=`<div class="row2"><div class="card"><div class="mini">Predicted score</div><div class="sc">${Math.round(p.s)}%</div>${rb(p.r)}</div><div class="card"><h3>Contributing factors</h3>${Object.entries(p.f).map(([k,v])=>bar(k,v/({'Attendance':.22,'Internal marks':.30,'CGPA':.18,'Assignments':.15,'Study hours':.15}[k])/1)).join('')}</div><div class="card"><h3>Recommendations</h3>${li(t.length?t:['On track — maintain current habits.'])}</div></div><p class="mini">Weighted heuristic model for demonstration, not a trained ML model.</p>`}
+/* 6 Students */
+let ST;try{ST=JSON.parse(localStorage.getItem('cc_students')||'null')}catch(e){}
+ST=ST||[{n:'Aarav Reddy',r:'21CS001',b:'cse',a:91,m:82,c:8.4,k:0},{n:'Sneha Rao',r:'21AI014',b:'aiml',a:68,m:55,c:6.1,k:2},{n:'Kiran Kumar',r:'21EC027',b:'ece',a:79,m:64,c:7.0,k:0},{n:'Meera Joshi',r:'21ME009',b:'me',a:58,m:46,c:5.4,k:3}];
+const sv=()=>{try{localStorage.setItem('cc_students',JSON.stringify(ST))}catch(e){}};
+function studentsUI(){return `<div class="card"><h3>Add student</h3><div class="sf">${inp('Name','nN','','text')}${inp('Roll no.','nR','','text')}<div><label>Branch</label>${bsel('nBr','cse')}</div>${inp('Attendance %','nA',80)}${inp('Internal marks %','nM',65)}${inp('CGPA','nC',7)}${inp('Backlogs','nK',0)}</div><span class="pill-btn" onclick="AS.add()">Add</span> <span class="ghost-btn" onclick="AS.csv()">⬇ Export CSV</span></div><div class="card" style="margin-top:16px"><div class="sf"><input id="qS" placeholder="Search name / roll…" oninput="AS.list()"></div><div id="stats" style="margin-bottom:10px"></div><div style="overflow-x:auto" id="list"></div></div>`}
+const stp=s=>pred(s.a,s.m,s.c,s.m,2.5,s.k);
+function list(){const q=($('qS').value||'').toLowerCase(),rows=ST.map((s,i)=>({s,i,p:stp(s)})),hr=rows.filter(x=>x.p.r=='High').length;
+$('stats').innerHTML=`<span class="chip">Students: ${ST.length}</span><span class="chip">Avg attendance: ${ST.length?Math.round(ST.reduce((a,s)=>a+s.a,0)/ST.length):0}%</span><span class="chip">At risk: ${hr}</span>`;
+$('list').innerHTML=`<table class="tbl"><tr><th>Name</th><th>Roll</th><th>Branch</th><th>Att%</th><th>Marks%</th><th>CGPA</th><th>Pass prob.</th><th>Risk</th><th></th></tr>`+rows.filter(x=>(x.s.n+x.s.r).toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.s.n)}</td><td>${esc(x.s.r)}</td><td>${x.s.b.toUpperCase()}</td><td>${x.s.a}</td><td>${x.s.m}</td><td>${x.s.c}</td><td>${Math.round(x.p.s)}%</td><td>${rb(x.p.r)}</td><td><span style="cursor:pointer" onclick="AS.del(${x.i})">🗑</span></td></tr>`).join('')+'</table>'}
+function add(){const n=$('nN').value.trim();if(!n)return;ST.push({n,r:$('nR').value.trim()||'—',b:$('nBr').value,a:cl($('nA').value),m:cl($('nM').value),c:cl($('nC').value,0,10),k:cl($('nK').value,0,20)});sv();$('nN').value='';list()}
+function del(i){ST.splice(i,1);sv();list()}
+function csv(){const t='Name,Roll,Branch,Attendance,Marks,CGPA,Backlogs,Predicted,Risk\n'+ST.map(s=>{const p=stp(s);return [s.n,s.r,s.b,s.a,s.m,s.c,s.k,Math.round(p.s),p.r].join(',')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='students.csv';a.click()}
+/* 7 Admission */
+const FAQ=[[/document|certificate|papers/,'Usually needed: 10th & 12th marksheets, entrance scorecard, transfer/migration certificate, category/income certificate (if applicable), ID proof, passport photos and the seat allotment letter.'],[/eligib|criteria|qualif/,'Generally 12th with Physics, Maths and one more subject at 45–60% (varies by college) plus a valid entrance score such as JEE Main or your state CET/EAMCET.'],[/date|deadline|when|last/,'Dates change every year — check the official counselling or college website for the current schedule.'],[/fee|cost|tuition/,'Fees range widely: government colleges are lowest, private colleges higher. Check each college’s fee structure and any scholarships.'],[/scholar|loan|aid/,'Look at government scholarships (state and central), merit scholarships offered by colleges, and education loans from banks.'],[/process|apply|counsel|how/,'1) Write the entrance exam 2) Register for counselling 3) Fill and lock choices 4) Seat allotment 5) Document verification 6) Pay fee and report to the college.'],[/hostel|accommodation/,'Most colleges offer hostels; apply right after seat allotment as seats are limited.'],[/branch|course|which/,'Not sure which branch? Use the Career Recommendation tab for a match based on your interests.']];
+function admitUI(){return `<div class="row2"><div class="card"><h3>Eligibility checker</h3><div class="sf"><div><label>Entrance exam</label><select id="eE"><option>JEE Main</option><option>State CET / EAMCET</option><option>Other</option></select></div>${inp('Rank','eR',25000)}${inp('12th % (PCM)','eP',80)}</div><span class="pill-btn" onclick="AS.elig()">Check</span><div id="out" style="margin-top:12px"></div></div><div class="card"><h3>Admission assistant</h3><div class="clog" id="clog"><div>🤖 Ask about documents, eligibility, process, fees, scholarships, hostels…</div></div><div style="display:flex;gap:8px"><input id="cI" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg2);color:var(--text)" placeholder="Type a question" onkeydown="if(event.key=='Enter')AS.ask()"><span class="pill-btn" onclick="AS.ask()">Send</span></div></div></div><p class="mini">Guidance is illustrative — always confirm with official admission notifications.</p>`}
+function elig(){const r=+$('eR').value||0,p=+$('eP').value||0,o=[];
+o.push(p<75?'12th % is below 75% — some national institutes may not be eligible; state and private colleges likely still are.':'12th % meets typical national-level cut-offs.');
+o.push(r<=10000?'Competitive for top NITs / IIITs and many CSE/ECE seats.':r<=50000?'Good chance at NITs (some branches), state universities and top private colleges.':r<=150000?'Good chance at state universities and reputed private colleges.':'Consider private/deemed universities, management quota or retaking the exam.');
+$('out').innerHTML=li(o)+'<p class="mini">Use the Career Recommendation tab to pick a branch.</p>'}
+function ask(){const q=$('cI').value.trim();if(!q)return;const f=FAQ.find(x=>x[0].test(q.toLowerCase()));$('clog').innerHTML+=`<div class="u">You: ${esc(q)}</div><div>🤖 ${f?f[1]:'I can help with documents, eligibility, process, fees, scholarships and hostels. Try one of those keywords.'}</div>`;$('cI').value='';$('clog').scrollTop=1e5}
+/* Shell */
+const UI={rec:recUI,path:pathUI,resume:resumeUI,interview:interviewUI,predict:predictUI,students:studentsUI,admit:admitUI};
+function open(k){showView('suite');tab(k)}
+function tab(k){$('asTabs').innerHTML=MODS.map(m=>`<div class="tab ${m[0]==k?'active':''}" onclick="AS.tab('${m[0]}')">${m[1]} ${m[2].replace(' Engine','').replace('Personalized ','')}</div>`).join('');
+const m=MODS.find(x=>x[0]==k);$('asBody').innerHTML=`<p class="mini" style="margin:0 0 14px">${m[3]}</p>`+UI[k]();if(k=='students')list()}
+const v=document.createElement('div');v.className='view';v.id='view-suite';v.innerHTML='<div class="as"><div class="section-title"><h2>AI Education & Career Suite</h2><span>7 intelligent modules</span></div><div class="tabbar" id="asTabs"></div><div id="asBody"></div></div>';
+document.querySelector('.wrap').insertBefore(v,document.querySelector('footer'));
+const hm=$('view-home'),box=document.createElement('div');box.innerHTML=`<div class="section-title"><h2>AI Education & Career Suite</h2><span>7 modules</span></div><div class="grid">${MODS.map(m=>`<div class="bcard" onclick="AS.open('${m[0]}')"><div class="ico">${m[1]}</div><h3>${m[2]}</h3><p>${m[3]}</p></div>`).join('')}</div>`;
+hm.insertBefore(box,hm.querySelector('.section-title'));
+const nb=document.createElement('span');nb.className='ghost-btn';nb.textContent='AI Suite';nb.onclick=()=>open('rec');$('themeBtn').parentNode.insertBefore(nb,$('themeBtn').parentNode.children[1]);
+document.querySelector('footer').textContent='Career Compass AI — AI-Powered Education & Career Intelligence Platform. Module logic is rule-based/heuristic demo logic; roadmap content is illustrative.';
+window.AS={open,tab,rec,path,resume,file,ivStart,ivAns,ivNext,ivEnd,predict,add,del,csv,list,elig,ask};
+})();
+</script>
+
+<script>
+/* ===== REAL ML LAYER: (1) logistic regression trained in-browser, (2) TF-IDF + cosine similarity NLP ===== */
+(function(){
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['Attendance','Internal marks','CGPA','Assignments','Study hours','Backlogs'];
+let seed=42;const rng=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>{let u=0;while(!u)u=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng())};
+const sig=z=>1/(1+Math.exp(-z));
+/* Synthetic cohort (clearly labelled): 1000 students, label = passed with >=60% */
+const X=[],Y=[];for(let i=0;i<1000;i++){const a=40+rng()*60,m=20+rng()*80,c=4+rng()*6,s=30+rng()*70,h=rng()*8,b=Math.floor(rng()*(1+Math.floor(rng()*5)));
+const z=.05*(a-70)+.045*(m-60)+.7*(c-7)+.02*(s-65)+.25*(h-3)-.6*b+gauss();X.push([a,m,c,s,h,b]);Y.push(z>0?1:0)}
+const nTr=800,mu=F.map((_,j)=>X.slice(0,nTr).reduce((a,r)=>a+r[j],0)/nTr),sd=F.map((_,j)=>Math.sqrt(X.slice(0,nTr).reduce((a,r)=>a+(r[j]-mu[j])**2,0)/nTr)||1);
+const nz=r=>r.map((v,j)=>(v-mu[j])/sd[j]);let w=F.map(()=>0),b0=0;const Z=X.map(nz),loss=[];
+for(let e=0;e<300;e++){const g=w.map(()=>0);let gb=0,L=0;for(let i=0;i<nTr;i++){const p=sig(b0+Z[i].reduce((a,v,j)=>a+v*w[j],0)),err=p-Y[i];L-=Y[i]*Math.log(p+1e-9)+(1-Y[i])*Math.log(1-p+1e-9);Z[i].forEach((v,j)=>g[j]+=err*v);gb+=err}
+w=w.map((v,j)=>v-.5*(g[j]/nTr+.001*v));b0-=.5*gb/nTr;if(e%5==0)loss.push(L/nTr)}
+const P=r=>{const z=nz(r),c=z.map((v,j)=>v*w[j]);return{p:sig(b0+c.reduce((a,v)=>a+v,0)),c}};
+let tp=0,fp=0,fn=0,tn=0;for(let i=nTr;i<1000;i++){const y=P(X[i]).p>=.5?1:0;if(y&&Y[i])tp++;else if(y)fp++;else if(Y[i])fn++;else tn++}
+const n=1000-nTr,prec=tp/(tp+fp||1),rec=tp/(tp+fn||1);
+window.MLM={predict:P,m:{acc:(tp+tn)/n,prec,rec,f1:2*prec*rec/(prec+rec||1),cm:[tn,fp,fn,tp],loss,w,n}};
+const pct=v=>(v*100).toFixed(1)+'%';
+AS.predict=function(){const g=i=>+$(i).value||0,x=[g('xA'),g('xM'),g('xC'),g('xS'),g('xH'),g('xB')],q=P(x),M=MLM.m,r=q.p<.4?'High':q.p<.7?'Medium':'Low',mx=Math.max(...q.c.map(Math.abs),.1);
+$('out').innerHTML=`<div class="row2"><div class="card"><div class="mini">Probability of passing with ≥60%</div><div class="sc">${(q.p*100).toFixed(0)}%</div><span class="badge ${r=='High'?'low':r=='Medium'?'med':'high'}">${r} risk</span></div>
+<div class="card"><h3>Why? (feature contributions)</h3>${q.c.map((c,i)=>`<div style="margin:8px 0"><div class="mini" style="display:flex;justify-content:space-between"><span>${F[i]}</span><span style="color:${c>=0?'var(--good)':'var(--bad)'}">${c>=0?'▲ helps':'▼ hurts'} ${c.toFixed(2)}</span></div><div class="bar-track"><div style="height:100%;width:${Math.abs(c)/mx*100}%;background:${c>=0?'var(--good)':'var(--bad)'}"></div></div></div>`).join('')}</div>
+<div class="card"><h3>Model card</h3><p class="mini">Logistic regression trained live in your browser (gradient descent, L2) on a 1,000-student <b>synthetic</b> cohort, 80/20 train/test split.</p><span class="chip">Accuracy ${pct(M.acc)}</span><span class="chip">Precision ${pct(M.prec)}</span><span class="chip">Recall ${pct(M.rec)}</span><span class="chip">F1 ${pct(M.f1)}</span><table class="tbl" style="margin-top:10px"><tr><th></th><th>Pred fail</th><th>Pred pass</th></tr><tr><td>Actual fail</td><td>${M.cm[0]}</td><td>${M.cm[1]}</td></tr><tr><td>Actual pass</td><td>${M.cm[2]}</td><td>${M.cm[3]}</td></tr></table></div>
+<div class="card"><h3>Training loss</h3><canvas id="lossC" height="150"></canvas></div></div>`;
+if(window.Chart)new Chart($('lossC'),{type:'line',data:{labels:M.loss.map((_,i)=>i*5),datasets:[{label:'Log-loss',data:M.loss,borderColor:'#22d3ee',pointRadius:0,tension:.3}]},options:{plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'epoch'}}}}})};
+/* NLP: TF-IDF + cosine similarity */
+const SW=new Set('the and for with from that this are was were have has will your you our into using use used to of in on at by as an or be it is a we their they can more such also over about per hiring experience platforms looking strong ability work role'.split(' '));
+const tok=t=>(t.toLowerCase().match(/[a-z][a-z+#]+/g)||[]).filter(x=>!SW.has(x));
+const bd=BRANCHES.map(b=>{const d=DATA[b.id]||{};return tok([...(d.skills||[]).map(s=>s.n),...(d.tools||[]),...(d.certsB||[]),...(d.certsI||[]),...(d.certsA||[]),...(d.predictions||[])].join(' '))});
+function tfidf(docs){const N=docs.length,df={};docs.forEach(d=>new Set(d).forEach(t=>df[t]=(df[t]||0)+1));const idf=t=>Math.log((N+1)/((df[t]||0)+1))+1;
+return d=>{const c={};d.forEach(t=>c[t]=(c[t]||0)+1);const v={};for(const t in c)v[t]=(1+Math.log(c[t]))*idf(t);return v}}
+const cos=(a,b)=>{let d=0,na=0,nb=0;for(const t in a){na+=a[t]**2;if(b[t])d+=a[t]*b[t]}for(const t in b)nb+=b[t]**2;return d/(Math.sqrt(na*nb)||1)};
+const R0=AS.resume;
+AS.resume=function(){R0();const t=$('sT').value;if(t.trim().length<60)return;const rt=tok(t),jd=($('sJ')||{}).value||'',jt=tok(jd);
+const V=tfidf([rt,jt,...bd]),rv=V(rt),rank=BRANCHES.map((b,i)=>({b,s:cos(rv,V(bd[i]))})).sort((a,b)=>b.s-a.s).slice(0,3),mx=rank[0].s||1;
+let h=`<div class="card" style="margin-top:16px"><h3>🧠 NLP analysis (TF-IDF + cosine similarity)</h3><p class="mini">Your resume is vectorised and compared with each branch’s skill corpus to find the best-fit career track.</p>${rank.map(x=>`<div style="margin:8px 0"><div class="mini" style="display:flex;justify-content:space-between"><span>${x.b.icon} ${x.b.name}</span><span>similarity ${x.s.toFixed(3)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${x.s/mx*100}%"></div></div></div>`).join('')}`;
+if(jt.length>5){const jv=V(jt),set=new Set(rt),miss=Object.entries(jv).filter(([k])=>!set.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);h+=`<h3 style="margin-top:16px">Job-description match: ${Math.round(cos(rv,jv)*100)}%</h3><div class="mini">Important JD terms missing from your resume</div>${miss.map(m=>`<span class="chip">${esc(m)}</span>`).join('')}`}
+$('out').innerHTML+=h+'</div>'};
+})();
+</script>
+
+</body>
+</html>
