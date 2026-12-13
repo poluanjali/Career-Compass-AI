@@ -1,0 +1,15 @@
+{
+  "name": "career-compass-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Powered Education & Career Intelligence Platform: admission assistant, student management, performance prediction, resume analyzer, career recommendation, learning paths and interview prep.",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve . -l 3000"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  },
+  "keywords": ["education", "career", "machine-learning", "nlp", "resume-analyzer"],
+  "license": "MIT"
+}
